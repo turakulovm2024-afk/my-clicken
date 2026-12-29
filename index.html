@@ -5,756 +5,1312 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Мировой Кликер 👑✨</title>
 <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-        margin: 0; min-height: 100vh; display: flex; flex-direction: column;
-        align-items: center; justify-content: center;
-        background: radial-gradient(circle at 20% 30%, #34495e, #1a252f);
-        font-family: 'Segoe UI', Roboto, sans-serif;
-        overflow-x: hidden; padding: 12px 12px 70px;
-    }
-    #fatal-error {
-        display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
-        background: #c0392b; color: #fff; padding: 14px 18px;
-        font: 13px/1.4 monospace; white-space: pre-wrap;
-        box-shadow: 0 4px 20px rgba(0,0,0,.5);
-    }
-    #score-board {
-        position: fixed; top: 20px; left: 0; right: 0; text-align: center;
-        color: white; font-size: clamp(40px, 15vw, 80px); font-weight: bold;
-        text-shadow: 0 6px 12px rgba(0,0,0,0.4); z-index: 5; pointer-events: none;
-    }
-    #click-button {
-        width: min(75vw, 75vh, 300px); height: min(75vw, 75vh, 300px);
-        border-radius: 50%; border: none;
-        background: radial-gradient(circle at 30% 30%, #ffe066, #f39c12);
-        box-shadow: 0 12px 0 #b85e00, 0 20px 30px rgba(0,0,0,0.3);
-        cursor: pointer; font-weight: bold; font-size: min(10vw, 48px);
-        color: white; text-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        transition: transform 0.08s ease, box-shadow 0.08s ease;
-        position: relative; z-index: 5;
-        outline: none; user-select: none; touch-action: manipulation;
-        margin-top: 5vh; margin-bottom: 20px;
-    }
-    #click-button:active {
-        transform: scale(0.92);
-        box-shadow: 0 6px 0 #b85e00, 0 12px 20px rgba(0,0,0,0.3);
-    }
-    .skin-green { background: radial-gradient(circle at 30% 30%, #2ecc71, #27ae60) !important; box-shadow: 0 12px 0 #1e8449, 0 0 20px #2ecc71 !important; animation: glowPulse 2s infinite !important; }
-    .skin-blue { background: radial-gradient(circle at 30% 30%, #3498db, #2980b9) !important; box-shadow: 0 12px 0 #1f618d, 0 0 20px #3498db !important; animation: glowPulse 2s infinite !important; }
-    .skin-purple { background: radial-gradient(circle at 30% 30%, #9b59b6, #8e44ad) !important; box-shadow: 0 12px 0 #6c3483, 0 0 20px #9b59b6 !important; animation: glowPulse 2s infinite !important; }
-    .skin-black { background: radial-gradient(circle at 30% 30%, #5d6d7e, #2c3e50) !important; box-shadow: 0 12px 0 #1a252f, 0 0 20px #5d6d7e !important; animation: glowPulse 2s infinite !important; }
-    .skin-gold { background: radial-gradient(circle at 30% 30%, #f1c40f, #d4ac0d) !important; box-shadow: 0 12px 0 #b8860b, 0 0 30px #f1c40f !important; animation: glowPulse 1.5s infinite !important; }
-    .skin-red { background: radial-gradient(circle at 30% 30%, #e74c3c, #c0392b) !important; box-shadow: 0 12px 0 #922b21, 0 0 25px #e74c3c !important; animation: glowPulse 2s infinite !important; }
-    .skin-rainbow { background: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet) !important; box-shadow: 0 12px 0 #6c3483, 0 0 30px gold !important; animation: glowPulse 2s infinite !important; }
-    .skin-social { background: radial-gradient(circle at 30% 30%, #1abc9c, #16a085) !important; box-shadow: 0 12px 0 #117a65, 0 0 20px #1abc9c !important; animation: glowPulse 2s infinite !important; }
-    .skin-silver { background: radial-gradient(circle at 30% 30%, #bdc3c7, #95a5a6) !important; box-shadow: 0 12px 0 #7f8c8d, 0 0 20px #bdc3c7 !important; animation: glowPulse 2s infinite !important; }
-    .skin-legendary {
-        background: linear-gradient(45deg, #ffd700, #ff8c00, #ff0080, #8000ff, #00bfff, #00ff80, #ffd700) !important;
-        background-size: 400% 400% !important;
-        animation: legendaryShine 3s ease infinite, glowPulse 2s infinite !important;
-        box-shadow: 0 12px 0 #b8860b, 0 0 50px #ffd700 !important;
-        border: 2px solid rgba(255, 215, 0, 0.8) !important;
-    }
-    @keyframes glowPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.2); } }
-    @keyframes legendaryShine {
-        0% { background-position: 0% 50%; box-shadow: 0 12px 0 #b8860b, 0 0 50px #ffd700; }
-        25% { box-shadow: 0 12px 0 #b8860b, 0 0 60px #ff0080; }
-        50% { background-position: 100% 50%; box-shadow: 0 12px 0 #b8860b, 0 0 60px #8000ff; }
-        75% { box-shadow: 0 12px 0 #b8860b, 0 0 60px #00bfff; }
-        100% { background-position: 0% 50%; box-shadow: 0 12px 0 #b8860b, 0 0 50px #ffd700; }
-    }
-    #leaderboard {
-        position: fixed; bottom: 0; left: 0; right: 0;
-        background: rgba(10, 15, 25, 0.9); backdrop-filter: blur(8px);
-        color: white; border-radius: 20px 20px 0 0; z-index: 20;
-        box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
-        border-top: 1px solid rgba(255,215,0,0.3);
-        overflow: hidden; transition: max-height 0.3s ease;
-    }
-    #leaderboard.collapsed { max-height: 55px; }
-    #leaderboard:not(.collapsed) { max-height: 45vh; }
-    #leader-header {
-        padding: 14px 18px; font-size: 20px; font-weight: bold;
-        display: flex; align-items: center; justify-content: space-between;
-        background: rgba(0,0,0,0.3); cursor: pointer; user-select: none;
-        border-bottom: 1px solid rgba(255,255,255,0.2);
-    }
-    #leader-header span { font-size: 24px; transition: transform 0.3s; }
-    #leaderboard.collapsed #leader-header span { transform: rotate(180deg); }
-    #leader-list { padding: 10px 18px 15px; max-height: calc(45vh - 55px); overflow-y: auto; }
-    .entry { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 16px; padding: 3px 0; }
-    .entry span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .entry b { color: #ffd966; font-size: 18px; }
-    .entry.me span { color: #f1c40f; font-weight: bold; }
-    #profile-btn {
-        position: fixed; left: 12px; top: 20px;
-        background: rgba(0,0,0,0.5); color: white; border: none;
-        padding: 10px 18px; border-radius: 40px; font-size: 16px;
-        cursor: pointer; z-index: 15; backdrop-filter: blur(4px);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    }
-    #profile-panel {
-        position: fixed; inset: 0;
-        background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
-        z-index: 100; display: none; align-items: center; justify-content: center;
-        padding: 20px;
-    }
-    #profile-card {
-        background: #1e2a3a; border-radius: 30px; padding: 25px;
-        width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto;
-        color: white; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        border: 1px solid #f1c40f; text-align: center;
-    }
-    #profile-avatar {
-        width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
-        border: 3px solid #f1c40f; margin: 0 auto 15px; background: #2c3e50;
-        display: block;
-    }
-    #profile-name { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
-    .profile-tabs { display: flex; gap: 5px; margin-bottom: 15px; }
-    .profile-tab {
-        flex: 1; padding: 10px; background: #2c3e50; color: white;
-        border: none; border-radius: 20px; cursor: pointer; font-size: 14px;
-    }
-    .profile-tab.active { background: #f1c40f; color: #1a252f; font-weight: bold; }
-    .tab-content { text-align: left; }
-    #tab-stats { display: block; }
-    #tab-achievements, #tab-skins { display: none; }
-    .stat-row {
-        display: flex; justify-content: space-between; margin-bottom: 8px;
-        background: #2c3e50; padding: 10px; border-radius: 15px;
-    }
-    .achievement-item {
-        background: #2c3e50; padding: 10px; border-radius: 15px; margin-bottom: 8px;
-        display: flex; align-items: center; gap: 10px;
-    }
-    .achievement-icon { font-size: 24px; min-width: 40px; text-align: center; }
-    .achievement-info { flex: 1; }
-    .achievement-name { font-weight: bold; }
-    .achievement-desc { font-size: 12px; color: #bbb; }
-    .achievement-progress { height: 6px; background: #1a252f; border-radius: 3px; margin-top: 5px; }
-    .progress-bar { height: 100%; background: #f1c40f; border-radius: 3px; width: 0%; transition: width 0.3s; }
-    .achievement-status { font-size: 20px; }
-    .skins-grid {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-        max-height: 300px; overflow-y: auto; padding: 5px;
-    }
-    .skin-item {
-        background: #2c3e50; border-radius: 15px; padding: 10px; text-align: center;
-        cursor: pointer; border: 2px solid transparent;
-    }
-    .skin-item.selected { border-color: #f1c40f; box-shadow: 0 0 15px #f1c40f; }
-    .skin-item.locked { opacity: 0.5; cursor: not-allowed; }
-    .skin-preview {
-        width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 5px;
-        background: radial-gradient(circle at 30% 30%, #ffe066, #f39c12);
-        box-shadow: 0 5px 0 #b85e00;
-    }
-    .skin-name { font-size: 12px; }
-    #profile-close {
-        margin-top: 15px; background: #e67e22; color: white; border: none;
-        padding: 12px 24px; border-radius: 40px; font-size: 18px;
-        cursor: pointer; width: 100%;
-    }
-    #change-avatar-btn {
-        background: #3498db; color: white; border: none;
-        padding: 8px 16px; border-radius: 30px; margin: 10px 0; cursor: pointer;
-    }
-    #avatar-file-input { display: none; }
-    .particle {
-        position: fixed; pointer-events: none; width: 50px; height: 50px;
-        z-index: 100; display: flex; align-items: center; justify-content: center;
-        font-size: 34px; animation: fly 0.6s ease-out forwards;
-        will-change: transform, opacity;
-    }
-    @keyframes fly {
-        0% { opacity: 1; transform: translate3d(0,0,0) rotate(0deg); }
-        100% { transform: translate3d(var(--x), var(--y), 0) rotate(360deg); opacity: 0; }
-    }
-    #achievement-toast {
-        position: fixed; top: 100px; left: 50%; transform: translateX(-50%);
-        background: #1e2a3a; color: white; padding: 15px 25px;
-        border-radius: 50px; z-index: 250; border: 2px solid #f1c40f;
-        box-shadow: 0 0 30px gold; display: none; align-items: center;
-        gap: 15px; white-space: nowrap;
-    }
-    #name-error {
-        position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%);
-        background: #e67e22; color: white; padding: 10px 20px;
-        border-radius: 30px; z-index: 150; display: none;
-    }
-    @media (max-width: 480px) {
-        #profile-btn { padding: 8px 14px; font-size: 14px; }
-        .entry { font-size: 15px; }
-        #leaderboard:not(.collapsed) { max-height: 40vh; }
-        #leader-list { max-height: calc(40vh - 55px); }
-    }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Segoe UI',Roboto,sans-serif;overflow-x:hidden;padding:12px 12px 70px;background:radial-gradient(circle at 20% 30%,#34495e,#1a252f);transition:background .4s}
+#fatal-error{display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#c0392b;color:#fff;padding:14px 18px;font:13px/1.4 monospace;white-space:pre-wrap}
+#score-board{position:fixed;top:20px;left:0;right:0;text-align:center;color:#fff;font-size:clamp(36px,14vw,72px);font-weight:bold;text-shadow:0 6px 12px rgba(0,0,0,.4);z-index:5;pointer-events:none}
+#click-power{position:fixed;top:calc(20px + clamp(36px,14vw,72px) + 4px);left:0;right:0;text-align:center;color:#ffe066;font-size:14px;font-weight:bold;z-index:5;pointer-events:none;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+#click-button{width:min(70vw,70vh,280px);height:min(70vw,70vh,280px);border-radius:50%;border:none;background:radial-gradient(circle at 30% 30%,#ffe066,#f39c12);box-shadow:0 12px 0 #b85e00,0 20px 30px rgba(0,0,0,.3);cursor:pointer;font-weight:bold;font-size:min(10vw,46px);color:#fff;text-shadow:0 4px 6px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s;position:relative;z-index:5;outline:none;user-select:none;touch-action:manipulation;margin-top:10vh;margin-bottom:20px}
+#click-button:active{transform:scale(.92);box-shadow:0 6px 0 #b85e00,0 12px 20px rgba(0,0,0,.3)}
+.skin-green{background:radial-gradient(circle at 30% 30%,#2ecc71,#27ae60)!important;box-shadow:0 12px 0 #1e8449,0 0 20px #2ecc71!important;animation:glowPulse 2s infinite!important}
+.skin-blue{background:radial-gradient(circle at 30% 30%,#3498db,#2980b9)!important;box-shadow:0 12px 0 #1f618d,0 0 20px #3498db!important;animation:glowPulse 2s infinite!important}
+.skin-purple{background:radial-gradient(circle at 30% 30%,#9b59b6,#8e44ad)!important;box-shadow:0 12px 0 #6c3483,0 0 20px #9b59b6!important;animation:glowPulse 2s infinite!important}
+.skin-fire{background:radial-gradient(circle at 30% 30%,#ff9a3c,#e74c3c)!important;box-shadow:0 12px 0 #922b21,0 0 30px #ff6b35!important;animation:glowPulse 1.5s infinite!important}
+.skin-ice{background:radial-gradient(circle at 30% 30%,#a8edea,#5dade2)!important;box-shadow:0 12px 0 #2874a6,0 0 30px #a8edea!important;animation:glowPulse 2s infinite!important}
+.skin-shadow{background:radial-gradient(circle at 30% 30%,#3c3c50,#1a1a2e)!important;box-shadow:0 12px 0 #000,0 0 30px #6c5ce7!important;animation:glowPulse 2s infinite!important;border:2px solid #6c5ce7!important}
+.skin-cosmic{background:linear-gradient(135deg,#1a1a3e,#3a1a5c,#1a3e6c)!important;background-size:400% 400%!important;animation:legendaryShine 4s ease infinite!important;box-shadow:0 12px 0 #0a0a1e,0 0 40px #a29bfe!important}
+.skin-divine{background:linear-gradient(45deg,#fff,#fffacd,#fff,#ffd700,#fff,#fffacd,#fff)!important;background-size:400% 400%!important;animation:legendaryShine 2s ease infinite,glowPulse 1.5s infinite!important;box-shadow:0 12px 0 #b8860b,0 0 70px #fff,0 0 100px #ffd700!important;border:3px solid #fff!important;color:#ffd700!important}
+.skin-black{background:radial-gradient(circle at 30% 30%,#5d6d7e,#2c3e50)!important;box-shadow:0 12px 0 #1a252f,0 0 20px #5d6d7e!important;animation:glowPulse 2s infinite!important}
+.skin-gold{background:radial-gradient(circle at 30% 30%,#f1c40f,#d4ac0d)!important;box-shadow:0 12px 0 #b8860b,0 0 30px #f1c40f!important;animation:glowPulse 1.5s infinite!important}
+.skin-red{background:radial-gradient(circle at 30% 30%,#e74c3c,#c0392b)!important;box-shadow:0 12px 0 #922b21,0 0 25px #e74c3c!important;animation:glowPulse 2s infinite!important}
+.skin-rainbow{background:linear-gradient(45deg,red,orange,yellow,green,blue,indigo,violet)!important;background-size:400% 400%!important;animation:legendaryShine 4s ease infinite!important;box-shadow:0 12px 0 #6c3483,0 0 30px gold!important}
+.skin-social{background:radial-gradient(circle at 30% 30%,#1abc9c,#16a085)!important;box-shadow:0 12px 0 #117a65,0 0 20px #1abc9c!important;animation:glowPulse 2s infinite!important}
+.skin-silver{background:radial-gradient(circle at 30% 30%,#bdc3c7,#95a5a6)!important;box-shadow:0 12px 0 #7f8c8d,0 0 20px #bdc3c7!important;animation:glowPulse 2s infinite!important}
+.skin-legendary{background:linear-gradient(45deg,#ffd700,#ff8c00,#ff0080,#8000ff,#00bfff,#00ff80,#ffd700)!important;background-size:400% 400%!important;animation:legendaryShine 3s ease infinite,glowPulse 2s infinite!important;box-shadow:0 12px 0 #b8860b,0 0 50px #ffd700!important;border:2px solid rgba(255,215,0,.8)!important}
+@keyframes glowPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
+@keyframes legendaryShine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#leaderboard{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,25,.95);backdrop-filter:blur(8px);color:#fff;border-radius:20px 20px 0 0;z-index:20;box-shadow:0 -5px 20px rgba(0,0,0,.5);border-top:1px solid rgba(255,215,0,.3);overflow:hidden;transition:max-height .3s}
+#leaderboard.collapsed{max-height:55px}
+#leaderboard:not(.collapsed){max-height:55vh}
+#leader-header{padding:14px 18px;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.3);cursor:pointer;user-select:none;border-bottom:1px solid rgba(255,255,255,.2)}
+#leader-header span{font-size:24px;transition:transform .3s}
+#leaderboard.collapsed #leader-header span{transform:rotate(180deg)}
+#leader-list{padding:10px 12px 15px;max-height:calc(55vh - 55px);overflow-y:auto}
+.entry{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.entry:hover{background:rgba(255,255,255,.08)}
+.entry.me{background:rgba(241,196,15,.15)}
+.entry-left{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.entry-name{display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.entry-clan{font-size:11px;color:#aaa;padding-left:2px}
+.entry-rank{font-weight:bold;color:#ffd966;min-width:38px;font-size:15px;text-align:center}
+.entry b{color:#ffd966;font-size:17px}
+#profile-btn{position:fixed;left:12px;top:20px;background:rgba(0,0,0,.5);color:#fff;border:none;padding:10px 18px;border-radius:40px;font-size:15px;cursor:pointer;z-index:15;backdrop-filter:blur(4px)}
+#duel-btn{position:fixed;right:12px;top:20px;background:rgba(155,89,182,.8);color:#fff;border:none;padding:10px 18px;border-radius:40px;font-size:15px;cursor:pointer;z-index:15;backdrop-filter:blur(4px)}
+#potion-widget{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:rgba(46,204,113,.95);color:#fff;padding:8px 20px;border-radius:30px;font-weight:bold;z-index:15;display:none;box-shadow:0 4px 12px rgba(0,0,0,.3);font-size:14px}
+#duel-notification{position:fixed;top:120px;left:50%;transform:translateX(-50%);background:#9b59b6;color:#fff;padding:14px 20px;border-radius:15px;z-index:200;display:none;box-shadow:0 6px 20px rgba(0,0,0,.5);text-align:center;max-width:90vw}
+#duel-notification button{margin:8px 4px 0;padding:8px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:bold}
+#duel-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#duel-modal h2{color:#fff;margin-bottom:10px;text-align:center}
+#duel-timer{color:#ffe066;font-size:32px;font-weight:bold;margin-bottom:20px}
+#duel-score{color:#fff;font-size:18px;margin-bottom:20px;text-align:center}
+#duel-click{width:min(60vw,60vh,240px);height:min(60vw,60vh,240px);border-radius:50%;border:none;background:radial-gradient(circle at 30% 30%,#e74c3c,#c0392b);box-shadow:0 12px 0 #922b21;cursor:pointer;font-weight:bold;font-size:40px;color:#fff;user-select:none;touch-action:manipulation;transition:transform .05s}
+#profile-panel{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:15px}
+#profile-card{background:#1e2a3a;border-radius:25px;padding:22px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;color:#fff;box-shadow:0 20px 40px rgba(0,0,0,.5);border:1px solid #f1c40f;text-align:center}
+#avatar-wrap{position:relative;width:110px;height:110px;margin:0 auto 12px;border-radius:50%;background:#2c3e50;transition:all .3s;border:3px solid #f1c40f}
+#profile-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#vip-crown{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(45deg,#000,#333,#000);color:#ffd700;border:2px solid #ffd700;padding:2px 10px;border-radius:15px;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:0 0 5px #ffd700;display:none}
+#profile-name{font-size:22px;font-weight:bold;margin-bottom:4px}
+#profile-title{font-size:12px;color:#ffd966;margin-bottom:4px;font-style:italic;min-height:16px}
+#profile-clan{font-size:12px;color:#3498db;margin-bottom:10px;min-height:16px}
+.profile-tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
+.profile-tab{flex:0 0 auto;padding:8px 12px;background:#2c3e50;color:#fff;border:none;border-radius:18px;cursor:pointer;font-size:12px;white-space:nowrap}
+.profile-tab.active{background:#f1c40f;color:#1a252f;font-weight:bold}
+.tab-content{text-align:left;display:none}
+.tab-content.active{display:block}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;background:#2c3e50;padding:9px 12px;border-radius:12px;font-size:13px;gap:8px}
+.btn{background:#3498db;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-size:13px;margin:4px 2px}
+.btn.purple{background:#9b59b6}
+.btn.red{background:#c0392b}
+.btn.green{background:#27ae60}
+.btn.orange{background:#e67e22}
+.btn.small{padding:6px 12px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.achievement-item{background:#2c3e50;padding:10px;border-radius:12px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.achievement-icon{font-size:22px;min-width:36px;text-align:center}
+.achievement-info{flex:1;min-width:0}
+.achievement-name{font-weight:bold;font-size:13px}
+.achievement-desc{font-size:11px;color:#bbb}
+.achievement-progress{height:5px;background:#1a252f;border-radius:3px;margin-top:4px}
+.progress-bar{height:100%;background:#f1c40f;border-radius:3px;transition:width .3s}
+.achievement-status{font-size:18px}
+.skins-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px}
+.skin-item{background:#2c3e50;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;border:2px solid transparent}
+.skin-item.selected{border-color:#f1c40f;box-shadow:0 0 15px #f1c40f}
+.skin-item.locked{opacity:.4;cursor:not-allowed}
+.skin-preview{width:42px;height:42px;border-radius:50%;margin:0 auto 5px;background:radial-gradient(circle at 30% 30%,#ffe066,#f39c12);box-shadow:0 4px 0 #b85e00}
+.skin-name{font-size:11px}
+.cosmetic-row{background:#2c3e50;padding:10px;border-radius:12px;margin-bottom:8px}
+.cosmetic-row h4{margin:0 0 8px;font-size:13px;color:#f1c40f}
+.cosmetic-options{display:flex;flex-wrap:wrap;gap:5px}
+.cosmetic-opt{padding:6px 10px;background:#1a252f;color:#fff;border:2px solid transparent;border-radius:12px;cursor:pointer;font-size:11px}
+.cosmetic-opt.selected{border-color:#f1c40f}
+.cosmetic-opt.locked{opacity:.4;cursor:not-allowed}
+#profile-close{margin-top:14px;background:#e67e22;color:#fff;border:none;padding:11px 24px;border-radius:40px;font-size:16px;cursor:pointer;width:100%}
+#change-avatar-btn{background:#3498db;color:#fff;border:none;padding:7px 14px;border-radius:20px;margin:8px 0;cursor:pointer;font-size:12px}
+#avatar-file-input{display:none}
+.particle{position:fixed;pointer-events:none;width:50px;height:50px;z-index:100;display:flex;align-items:center;justify-content:center;font-size:32px;animation:fly .6s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate3d(0,0,0) rotate(0deg)}100%{transform:translate3d(var(--x),var(--y),0) rotate(360deg);opacity:0}}
+#achievement-toast{position:fixed;top:100px;left:50%;transform:translateX(-50%);background:#1e2a3a;color:#fff;padding:12px 22px;border-radius:40px;z-index:250;border:2px solid #f1c40f;box-shadow:0 0 30px gold;display:none;align-items:center;gap:12px;white-space:nowrap;font-size:14px}
+#name-error{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#e67e22;color:#fff;padding:10px 20px;border-radius:30px;z-index:150;display:none;font-size:14px}
+@media (max-width:480px){#profile-btn{padding:8px 14px;font-size:13px}#duel-btn{padding:8px 14px;font-size:13px}.entry{font-size:14px}}
 </style>
 </head>
 <body>
 
 <div id="fatal-error"></div>
-
 <div id="score-board"><span id="count">0</span></div>
+<div id="click-power">+1 за клик</div>
+<div id="potion-widget">⚗️ x2: <span id="potion-timer">0:00</span></div>
 
 <div id="leaderboard" class="collapsed">
-    <div id="leader-header">🏆 Все игроки <span>▼</span></div>
-    <div id="leader-list">Загрузка...</div>
+  <div id="leader-header">🏆 Все игроки <span>▼</span></div>
+  <div id="leader-list">Загрузка...</div>
 </div>
 
 <button id="profile-btn">👤 Профиль</button>
+<button id="duel-btn">⚔️ Дуэль</button>
 <button id="click-button">КЛИК!</button>
 
-<div id="achievement-toast">
-    <span id="toast-icon">🏆</span>
-    <span id="toast-text">Достижение разблокировано!</span>
+<div id="achievement-toast"><span id="toast-icon">🏆</span><span id="toast-text">Достижение!</span></div>
+
+<div id="duel-notification">
+  <div id="duel-notif-text"></div>
+  <button onclick="window.acceptDuel()" style="background:#27ae60;color:#fff">Принять</button>
+  <button onclick="window.declineDuel()" style="background:#c0392b;color:#fff">Отклонить</button>
+</div>
+
+<div id="duel-modal">
+  <h2 id="duel-modal-title">⚔️ Дуэль!</h2>
+  <div id="duel-timer">10</div>
+  <div id="duel-score"></div>
+  <button id="duel-click">КЛИК!</button>
+  <div id="duel-result" style="color:#fff;font-size:20px;margin-top:15px;text-align:center"></div>
 </div>
 
 <div id="profile-panel">
-    <div id="profile-card">
-        <img id="profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23f1c40f'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle'%3E👤%3C/text%3E%3C/svg%3E" alt="Аватар">
-        <div id="profile-name">Игрок</div>
-        <button id="change-avatar-btn">📷 Загрузить аватар</button>
-        <input type="file" id="avatar-file-input" accept="image/*">
-
-        <div class="profile-tabs">
-            <button class="profile-tab active" data-tab="stats">📊 Статистика</button>
-            <button class="profile-tab" data-tab="achievements">🏆 Достижения</button>
-            <button class="profile-tab" data-tab="skins">🎨 Скины</button>
-        </div>
-
-        <div id="tab-stats" class="tab-content">
-            <div class="stat-row"><span>Всего кликов:</span> <span id="total-clicks">0</span></div>
-            <div class="stat-row"><span>Текущий счёт:</span> <span id="current-score">0</span></div>
-            <div class="stat-row"><span>Дата регистрации:</span> <span id="join-date">-</span></div>
-            <div class="stat-row"><span>Дней подряд:</span> <span id="login-streak">0</span></div>
-            <button id="change-name-btn" style="background: #9b59b6; width: 100%; padding: 12px; border: none; border-radius: 30px; color: white; font-size: 16px; cursor: pointer; margin-top: 10px;">✏️ Сменить ник</button>
-        </div>
-
-        <div id="tab-achievements" class="tab-content">
-            <div id="achievements-list" style="max-height: 350px; overflow-y: auto; padding-right: 5px;"></div>
-        </div>
-
-        <div id="tab-skins" class="tab-content">
-            <div class="skins-grid" id="skins-grid"></div>
-        </div>
-
-        <button id="profile-close">Закрыть</button>
+  <div id="profile-card">
+    <div id="avatar-wrap">
+      <img id="profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23f1c40f'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle'%3E👤%3C/text%3E%3C/svg%3E" alt="Аватар">
+      <div id="vip-crown">👑 VIP</div>
     </div>
+    <div id="profile-name">Игрок</div>
+    <div id="profile-title"></div>
+    <div id="profile-clan"></div>
+    <button id="change-avatar-btn">📷 Загрузить аватар</button>
+    <input type="file" id="avatar-file-input" accept="image/*">
+    <div class="profile-tabs" id="profile-tabs"></div>
+    <div id="tab-stats" class="tab-content active"></div>
+    <div id="tab-achievements" class="tab-content"><div id="achievements-list" style="max-height:350px;overflow-y:auto"></div></div>
+    <div id="tab-skins" class="tab-content"><div class="skins-grid" id="skins-grid"></div></div>
+    <div id="tab-cosmetic" class="tab-content"></div>
+    <div id="tab-clan" class="tab-content"></div>
+    <div id="tab-duel" class="tab-content"></div>
+    <div id="tab-admin" class="tab-content"></div>
+    <button id="profile-close">Закрыть</button>
+  </div>
 </div>
 
-<div id="name-error">❌ Имя занято!</div>
+<div id="name-error"></div>
 
 <script>
-    window.addEventListener('error', (e) => {
-        const el = document.getElementById('fatal-error');
-        if (!el) return;
-        el.style.display = 'block';
-        el.textContent = '⚠️ JS ERROR: ' + (e.message || 'unknown') +
-            (e.filename ? '\n' + e.filename + ':' + e.lineno : '');
-    });
+window.addEventListener('error', e => {
+  const el = document.getElementById('fatal-error');
+  if (!el) return;
+  el.style.display = 'block';
+  el.textContent = '⚠️ JS ERROR: ' + (e.message || 'unknown') + (e.filename ? '\n' + e.filename + ':' + e.lineno : '');
+});
 </script>
 
 <script type="importmap">
 {
-    "imports": {
-        "firebase/app": "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js",
-        "firebase/database": "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js"
-    }
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js",
+    "firebase/database": "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js"
+  }
 }
 </script>
 
 <script type="module">
-// ============ ИМПОРТ С ЗАЩИТОЙ ============
-let initializeApp, getDatabase, ref, onValue, update, increment, set, get, remove;
+let initializeApp, getDatabase, ref, onValue, update, increment, set, get, remove, push, runTransaction;
 try {
-    ({ initializeApp } = await import('firebase/app'));
-    ({ getDatabase, ref, onValue, update, increment, set, get, remove } =
-        await import('firebase/database'));
+  ({ initializeApp } = await import('firebase/app'));
+  ({ getDatabase, ref, onValue, update, increment, set, get, remove, push, runTransaction } = await import('firebase/database'));
 } catch (err) {
-    const el = document.getElementById('fatal-error');
-    el.style.display = 'block';
-    el.textContent = '⚠️ Не удалось загрузить Firebase: ' + err.message +
-        '\n\nВозможные причины:\n' +
-        '• Страница открыта через file:// (нужен http:// или https://)\n' +
-        '• Заблокирован gstatic.com / firebaseio.com (VPN / DNS)\n' +
-        '• Устаревший браузер (нужен Chrome 89+, Safari 16.4+)';
-    throw err;
+  const el = document.getElementById('fatal-error');
+  el.style.display = 'block';
+  el.textContent = '⚠️ Firebase не загрузился: ' + err.message + '\n\n• Через file:// не работает — нужен http(s)://\n• Заблокирован gstatic.com — VPN/DNS\n• Старый браузер';
+  throw err;
 }
 
-// ============ ИНИЦИАЛИЗАЦИЯ ============
-const firebaseConfig = { databaseURL: 'https://mygame-b11bf-default-rtdb.firebaseio.com/' };
-const app = initializeApp(firebaseConfig);
-const db  = getDatabase(app);
+const app = initializeApp({ databaseURL: 'https://mygame-b11bf-default-rtdb.firebaseio.com/' });
+const db = getDatabase(app);
 
-// ============ ДОСТИЖЕНИЯ ============
-const ACHIEVEMENTS = [
-    { id: 'first_click',     name: 'Первый клик',       desc: 'Сделать 1 клик',         icon: '🥇', skin: null,        condition: (s) => s.totalClicks >= 1 },
-    { id: 'novice',          name: 'Новичок',           desc: '100 кликов',             icon: '💯', skin: 'green',     condition: (s) => s.totalClicks >= 100 },
-    { id: 'amateur',         name: 'Любитель',          desc: '1 000 кликов',           icon: '🔥', skin: 'blue',      condition: (s) => s.totalClicks >= 1000 },
-    { id: 'pro',             name: 'Профи',             desc: '10 000 кликов',          icon: '🚀', skin: 'purple',    condition: (s) => s.totalClicks >= 10000 },
-    { id: 'master_clicker',  name: 'Мастер кликов',     desc: '100 000 кликов',         icon: '💪', skin: null,        condition: (s) => s.totalClicks >= 100000 },
-    { id: 'legend_clicker',  name: 'Легенда кликов',    desc: '500 000 кликов',         icon: '🌟', skin: null,        condition: (s) => s.totalClicks >= 500000 },
-    { id: 'millionaire',     name: 'Миллионер',         desc: '1 000 000 кликов',       icon: '💰', skin: null,        condition: (s) => s.totalClicks >= 1000000 },
-    { id: 'night_owl',       name: 'Полуночник',        desc: 'Клик с 00:00 до 06:00',  icon: '🌙', skin: 'black',     condition: () => { const h = new Date().getHours(); return h >= 0 && h < 6; } },
-    { id: 'regular',         name: 'Завсегдатай',       desc: 'Зайти 7 дней подряд',    icon: '📅', skin: 'gold',      condition: (s) => s.loginStreak >= 7 },
-    { id: 'month_regular',   name: 'Месячный завсегдатай', desc: '30 дней подряд',      icon: '📆', skin: null,        condition: (s) => s.loginStreak >= 30 },
-    { id: 'speedy',          name: 'Скоростной',        desc: '20 кликов за 1 сек',     icon: '⚡', skin: 'red',       condition: (s) => s.maxCps >= 20 },
-    { id: 'lightning',       name: 'Молниеносный',      desc: '50 кликов за 1 сек',     icon: '🌩️', skin: null,        condition: (s) => s.maxCps >= 50 },
-    { id: 'stylish',         name: 'Стиляга',           desc: 'Сменить аватар',         icon: '🎨', skin: 'rainbow',   condition: (s) => s.avatarChanged },
-    { id: 'social',          name: 'Социальный',        desc: 'Сменить ник',            icon: '🤝', skin: 'social',    condition: (s) => s.nameChanged },
-    { id: 'collector',       name: 'Коллекционер',      desc: 'Открыть 8 достижений',   icon: '💎', skin: 'silver',    condition: (s) => s.unlockedCount >= 8 },
-    { id: 'master',          name: 'Мастер',            desc: 'Открыть ВСЕ достижения', icon: '👑', skin: 'legendary', condition: () => ACHIEVEMENTS.filter(a => a.id !== 'master').every(a => unlockedAchievements[a.id]) }
+// ============ КОНСТАНТЫ ============
+const CLICK_LEVELS = [
+  { power:1,  cost:0 }, { power:2,  cost:5000 }, { power:3,  cost:20000 }, { power:4,  cost:80000 },
+  { power:5,  cost:250000 }, { power:6,  cost:500000 }, { power:7,  cost:750000 },
+  { power:8,  cost:900000 }, { power:9,  cost:950000 }, { power:10, cost:1000000 }
 ];
 
 const SKINS = {
-    default:   { name: 'Обычный',     class: '' },
-    green:     { name: 'Зелёный',     class: 'skin-green' },
-    blue:      { name: 'Синий',       class: 'skin-blue' },
-    purple:    { name: 'Фиолетовый',  class: 'skin-purple' },
-    black:     { name: 'Чёрный',      class: 'skin-black' },
-    gold:      { name: 'Золотой',     class: 'skin-gold' },
-    red:       { name: 'Скоростной',  class: 'skin-red' },
-    rainbow:   { name: 'Радужный',    class: 'skin-rainbow' },
-    social:    { name: 'Социальный',  class: 'skin-social' },
-    silver:    { name: 'Серебряный',  class: 'skin-silver' },
-    legendary: { name: 'Легендарный', class: 'skin-legendary' }
+  default:{name:'Обычный',class:''}, green:{name:'Зелёный',class:'skin-green'},
+  blue:{name:'Синий',class:'skin-blue'}, purple:{name:'Фиолетовый',class:'skin-purple'},
+  fire:{name:'Огненный',class:'skin-fire'}, ice:{name:'Ледяной',class:'skin-ice'},
+  shadow:{name:'Теневой',class:'skin-shadow'}, cosmic:{name:'Космический',class:'skin-cosmic'},
+  divine:{name:'Божественный',class:'skin-divine'}, black:{name:'Чёрный',class:'skin-black'},
+  gold:{name:'Золотой',class:'skin-gold'}, red:{name:'Скоростной',class:'skin-red'},
+  rainbow:{name:'Радужный',class:'skin-rainbow'}, social:{name:'Социальный',class:'skin-social'},
+  silver:{name:'Серебряный',class:'skin-silver'}, legendary:{name:'Легендарный',class:'skin-legendary'}
 };
+
+const BACKGROUNDS = [
+  {id:'default',name:'Тёмный',css:'radial-gradient(circle at 20% 30%,#34495e,#1a252f)'},
+  {id:'sunset',name:'Закат',css:'linear-gradient(135deg,#ff6b6b,#feca57,#ff9ff3)'},
+  {id:'ocean',name:'Океан',css:'linear-gradient(135deg,#2c3e50,#3498db,#1abc9c)'},
+  {id:'forest',name:'Лес',css:'linear-gradient(135deg,#134e5e,#71b280)'},
+  {id:'cherry',name:'Сакура',css:'linear-gradient(135deg,#ff9a9e,#fecfef)'},
+  {id:'night',name:'Ночь',css:'linear-gradient(135deg,#0f0c29,#302b63,#24243e)'},
+  {id:'flame',name:'Пламя',css:'linear-gradient(135deg,#f12711,#f5af19)'},
+  {id:'aurora',name:'Аврора',css:'linear-gradient(135deg,#00c9ff,#92fe9d)'},
+  {id:'violet',name:'Фиолет',css:'linear-gradient(135deg,#667eea,#764ba2)'},
+  {id:'peach',name:'Персик',css:'linear-gradient(135deg,#ffecd2,#fcb69f)'},
+  {id:'mint',name:'Мята',css:'linear-gradient(135deg,#43cea2,#185a9d)'},
+  {id:'blood',name:'Кровь',css:'linear-gradient(135deg,#870000,#190a05)'},
+  {id:'sky',name:'Небо',css:'linear-gradient(135deg,#a1c4fd,#c2e9fb)'},
+  {id:'desert',name:'Пустыня',css:'linear-gradient(135deg,#f6d365,#fda085)'},
+  {id:'candy',name:'Конфета',css:'linear-gradient(135deg,#ff9a9e,#fad0c4,#fbc2eb)'},
+  {id:'lava',name:'Лава',css:'linear-gradient(135deg,#200122,#6f0000)'},
+  {id:'gold',name:'Золото',css:'linear-gradient(135deg,#f7971e,#ffd200)'},
+  {id:'ice',name:'Лёд',css:'linear-gradient(135deg,#83a4d4,#b6fbff)'},
+  {id:'neon',name:'Неон',css:'linear-gradient(135deg,#fc00ff,#00dbde)'},
+  {id:'retro',name:'Ретро',css:'linear-gradient(135deg,#ee9ca7,#ffdde1)'},
+  {id:'storm',name:'Гроза',css:'linear-gradient(135deg,#1e3c72,#2a5298)'}
+];
+
+const NICK_COLORS = {
+  '':{name:'Обычный',css:'',requires:null},
+  green:{name:'Зелёный',css:'color:#2ecc71',requires:'green'},
+  blue:{name:'Синий',css:'color:#3498db',requires:'blue'},
+  purple:{name:'Фиолетовый',css:'color:#9b59b6',requires:'purple'},
+  fire:{name:'Огненный',css:'color:#ff6b35',requires:'fire'},
+  ice:{name:'Ледяной',css:'color:#74b9ff',requires:'ice'},
+  shadow:{name:'Теневой',css:'color:#6c5ce7',requires:'shadow'},
+  cosmic:{name:'Космический',css:'color:#a29bfe',requires:'cosmic'},
+  divine:{name:'Божественный',css:'color:#ffd700;text-shadow:0 0 10px #fff',requires:'divine'},
+  black:{name:'Чёрный',css:'color:#000;text-shadow:0 0 2px #fff',requires:'black'},
+  gold:{name:'Золотой',css:'color:#ffd700;text-shadow:0 0 10px #ffd700',requires:'gold'},
+  red:{name:'Красный',css:'color:#e74c3c',requires:'red'},
+  rainbow:{name:'Радужный',css:'background:linear-gradient(90deg,red,orange,yellow,green,blue,indigo,violet);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:bold',requires:'rainbow'},
+  social:{name:'Социальный',css:'color:#1abc9c',requires:'social'},
+  silver:{name:'Серебряный',css:'color:#bdc3c7',requires:'silver'},
+  legendary:{name:'Легендарный',css:'color:#ffd700;text-shadow:0 0 15px #ff8c00,0 0 30px #ffd700',requires:'legendary'}
+};
+
+const FRAMES = {
+  '':{name:'Без рамки',css:'border-color:#f1c40f;box-shadow:0 0 0 transparent',requires:null},
+  bronze:{name:'Бронза',css:'border-color:#cd7f32;box-shadow:0 0 15px #cd7f32',requires:'collector'},
+  silver:{name:'Серебро',css:'border-color:#c0c0c0;box-shadow:0 0 20px #c0c0c0',requires:'collector2'},
+  gold:{name:'Золото',css:'border-color:#ffd700;box-shadow:0 0 25px #ffd700',requires:'master'},
+  rainbow:{name:'Радуга',css:'border-color:#ff6b9d;box-shadow:0 0 20px #ff6b9d,0 0 40px #a29bfe',requires:'stylish'},
+  vip:{name:'VIP',css:'border-color:#ffd700;box-shadow:0 0 30px #ffd700,0 0 50px #ffd700',requires:null,vipOnly:true}
+};
+
+const ACHIEVEMENTS = [
+  {id:'first_click',name:'Первый клик',desc:'Сделать 1 клик',icon:'🥇',skin:null,title:'Новичок',cond:s=>s.totalClicks>=1},
+  {id:'novice',name:'Новичок',desc:'100 кликов',icon:'💯',skin:'green',title:'Ученик',cond:s=>s.totalClicks>=100},
+  {id:'amateur',name:'Любитель',desc:'1 000 кликов',icon:'🔥',skin:'blue',title:'Любитель',cond:s=>s.totalClicks>=1000},
+  {id:'pro',name:'Профи',desc:'10 000 кликов',icon:'🚀',skin:'purple',title:'Профи',cond:s=>s.totalClicks>=10000},
+  {id:'climber',name:'Скалолаз',desc:'50 000 кликов',icon:'⛰️',skin:'fire',title:'Скалолаз',cond:s=>s.totalClicks>=50000},
+  {id:'master_clicker',name:'Мастер кликов',desc:'100 000 кликов',icon:'💪',skin:'ice',title:'Мастер кликов',cond:s=>s.totalClicks>=100000},
+  {id:'legend',name:'Легенда',desc:'250 000 кликов',icon:'⭐',skin:'shadow',title:'Легенда',cond:s=>s.totalClicks>=250000},
+  {id:'legend_clicker',name:'Легенда кликов',desc:'500 000 кликов',icon:'🌟',skin:'cosmic',title:'Легенда кликов',cond:s=>s.totalClicks>=500000},
+  {id:'millionaire',name:'Миллионер',desc:'1 000 000 кликов',icon:'💰',skin:'divine',title:'Миллионер',cond:s=>s.totalClicks>=1000000},
+  {id:'night_owl',name:'Полуночник',desc:'Клик с 00:00 до 06:00',icon:'🌙',skin:'black',title:'Полуночник',cond:()=>{const h=new Date().getHours();return h>=0&&h<6}},
+  {id:'regular',name:'Завсегдатай',desc:'Зайти 7 дней подряд',icon:'📅',skin:'gold',title:'Ветеран',cond:s=>s.loginStreak>=7},
+  {id:'month_regular',name:'Месячный завсегдатай',desc:'30 дней подряд',icon:'📆',skin:null,title:'Старожил',cond:s=>s.loginStreak>=30},
+  {id:'speedy',name:'Скоростной',desc:'20 кликов за 1 сек',icon:'⚡',skin:'red',title:'Скоростной',cond:s=>s.maxCps>=20},
+  {id:'lightning',name:'Молниеносный',desc:'50 кликов за 1 сек',icon:'🌩️',skin:null,title:'Молниеносный',cond:s=>s.maxCps>=50},
+  {id:'stylish',name:'Стиляга',desc:'Сменить аватар',icon:'🎨',skin:'rainbow',title:'Модник',cond:s=>s.avatarChanged},
+  {id:'social',name:'Социальный',desc:'Сменить ник',icon:'🤝',skin:'social',title:'Социальный',cond:s=>s.nameChanged},
+  {id:'collector',name:'Коллекционер',desc:'Открыть 8 достижений',icon:'💎',skin:'silver',title:'Коллекционер',cond:s=>s.unlockedCount>=8},
+  {id:'collector2',name:'Собиратель',desc:'Открыть 15 достижений',icon:'🏅',skin:null,title:'Собиратель',cond:s=>s.unlockedCount>=15},
+  {id:'duel_win',name:'Дуэлянт',desc:'Победить в дуэли',icon:'⚔️',skin:null,title:'Дуэлянт',cond:s=>s.duelWins>=1},
+  {id:'clan_member',name:'Клановец',desc:'Вступить в клан',icon:'🛡️',skin:null,title:'Клановец',cond:s=>s.inClan},
+  {id:'potion_user',name:'Алхимик',desc:'Использовать зелье',icon:'⚗️',skin:null,title:'Алхимик',cond:s=>s.usedPotion},
+  {id:'master',name:'Мастер',desc:'Открыть ВСЕ достижения',icon:'👑',skin:'legendary',title:'Мастер всего',cond:()=>ACHIEVEMENTS.filter(a=>a.id!=='master').every(a=>state.unlockedAchievements[a.id])}
+];
 
 // ============ СОСТОЯНИЕ ============
 let playerName = localStorage.getItem('clickerName');
-let score = 0, totalClicks = 0, joinDate = '', avatarBase64 = '';
-let loginStreak = 0, maxCps = 0, avatarChanged = false, nameChanged = false;
-let unlockedAchievements = {};
-let unlockedSkins = ['default'];
-let activeSkin = 'default';
-let hasCrown = false;
-let unsubUser = null;
-let lastAppliedSkin = null;
-let clickTimes = [];
-let toastTimer = null;
-let isReady = false;
+let playerUid = localStorage.getItem('clickerUid');
+if (!playerUid) {
+  playerUid = 'uid_' + Math.random().toString(36).slice(2,10) + '_' + Date.now().toString(36);
+  localStorage.setItem('clickerUid', playerUid);
+}
+
+let state = {
+  score:0, totalClicks:0, joinDate:'', loginStreak:0, maxCps:0,
+  avatarChanged:false, nameChanged:false, avatar:'',
+  unlockedAchievements:{}, unlockedSkins:['default'], activeSkin:'default',
+  hasCrown:false, clickLevel:0, background:'default',
+  nicknameColor:'', avatarFrame:'', activeTitle:'',
+  potionUntil:0, potionLastUsed:0, usedPotion:false,
+  elo:1000, duelWins:0, duelLosses:0,
+  clan:'', isVip:false, banned:false
+};
+let isAdmin = false;
+let viewingPlayer = null;
+let unsubUser = null, unsubBoard = null, unsubDuels = null, unsubAdmin = null;
+let lastAppliedSkin = null, isReady = false, isDueling = false;
+let clickTimes = [], toastTimer = null;
+let currentDuelData = null, duelClicks = 0, duelInterval = null;
 
 // ============ DOM ============
 const $ = id => document.getElementById(id);
-const countDisplay = $('count');
-const leaderList = $('leader-list');
 const clickBtn = $('click-button');
-const nameError = $('name-error');
-const achievementToast = $('achievement-toast');
-const toastIcon = $('toast-icon');
-const toastText = $('toast-text');
+const countEl = $('count');
+const powerEl = $('click-power');
+const leaderList = $('leader-list');
 const profileBtn = $('profile-btn');
+const duelBtn = $('duel-btn');
 const profilePanel = $('profile-panel');
 const profileAvatar = $('profile-avatar');
-const profileName = $('profile-name');
-const totalClicksSpan = $('total-clicks');
-const currentScoreSpan = $('current-score');
-const joinDateSpan = $('join-date');
-const loginStreakSpan = $('login-streak');
-const changeNameBtn = $('change-name-btn');
-const changeAvatarBtn = $('change-avatar-btn');
+const avatarWrap = $('avatar-wrap');
+const vipCrown = $('vip-crown');
+const profileNameEl = $('profile-name');
+const profileTitleEl = $('profile-title');
+const profileClanEl = $('profile-clan');
 const avatarFileInput = $('avatar-file-input');
-const profileClose = $('profile-close');
-const achievementsList = $('achievements-list');
-const skinsGrid = $('skins-grid');
+const profileTabs = $('profile-tabs');
+const achListEl = $('achievements-list');
+const skinsEl = $('skins-grid');
+const nameError = $('name-error');
+const toast = $('achievement-toast');
+const toastIcon = $('toast-icon');
+const toastText = $('toast-text');
+const potionWidget = $('potion-widget');
+const potionTimer = $('potion-timer');
+const duelNotif = $('duel-notification');
+const duelNotifText = $('duel-notif-text');
+const duelModal = $('duel-modal');
+const duelTimer = $('duel-timer');
+const duelScore = $('duel-score');
+const duelClick = $('duel-click');
+const duelResult = $('duel-result');
+const duelModalTitle = $('duel-modal-title');
 
 // ============ УТИЛИТЫ ============
-function escapeHTML(s) {
-    return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function escapeHTML(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
+function isValidName(n){return typeof n==='string'&&/^[\wА-Яа-яЁё -]{2,20}$/.test(n)}
+function showNameError(msg){nameError.textContent=msg;nameError.style.display='block';setTimeout(()=>nameError.style.display='none',2000)}
+function showToast(icon,text){toastIcon.textContent=icon;toastText.textContent=text;toast.style.display='flex';if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',3000)}
+function applySkin(skinId){if(lastAppliedSkin===skinId)return;lastAppliedSkin=skinId;clickBtn.className='';if(SKINS[skinId]&&SKINS[skinId].class)clickBtn.classList.add(SKINS[skinId].class)}
+function applyBackground(bgId){const bg=BACKGROUNDS.find(b=>b.id===bgId)||BACKGROUNDS[0];document.body.style.background=bg.css}
+function getClickPower(){return (CLICK_LEVELS[state.clickLevel]||CLICK_LEVELS[0]).power}
+function isPotionActive(){return state.potionUntil>Date.now()}
+function getEffectivePower(){return getClickPower()*(isPotionActive()?2:1)}
+function getRankMedal(r){return r===1?'🥇':r===2?'🥈':r===3?'🥉':String(r)}
+function getView(){return viewingPlayer ? viewingPlayer.data : state}
+function updateScoreUI(){countEl.textContent=state.score;const p=getEffectivePower();powerEl.textContent='+'+p+' за клик'+(isPotionActive()?' ⚗️ x2':'')}
+function updatePowerUI(){const p=getEffectivePower();powerEl.textContent='+'+p+' за клик'+(isPotionActive()?' ⚗️ x2':'')}
+
+// ============ ПРОФИЛЬ ============
+function openOwnProfile(){
+  viewingPlayer = null;
+  renderProfileTabs();
+  updateUI();
+  profilePanel.style.display = 'flex';
 }
 
-function isValidName(n) {
-    return typeof n === 'string' && /^[\wА-Яа-яЁё -]{2,20}$/.test(n);
+async function openOtherProfile(name){
+  if(name === playerName){ openOwnProfile(); return; }
+  try {
+    const snap = await get(ref(db,'users/'+name));
+    if(!snap.exists()){ showToast('❌','Игрок не найден'); return; }
+    const d = snap.val();
+    let clanName = '';
+    if(d.clan){
+      const cs = await get(ref(db,'clans/'+d.clan));
+      if(cs.exists()) clanName = cs.val().name || '';
+    }
+    viewingPlayer = {
+      name, clanId: d.clan||'', clanName,
+      data: {
+        score:d.score||0, totalClicks:d.totalClicks||0,
+        joinDate:d.joinDate||'', loginStreak:d.loginStreak||0,
+        maxCps:d.maxCps||0, avatar:(d.profile&&d.profile.avatar)||'',
+        unlockedAchievements:d.achievements||{},
+        unlockedSkins:d.unlockedSkins||['default'], activeSkin:d.activeSkin||'default',
+        hasCrown:!!d.hasCrown, clickLevel:d.clickLevel||0,
+        background:d.background||'default',
+        nicknameColor:d.nicknameColor||'', avatarFrame:d.avatarFrame||'',
+        activeTitle:d.activeTitle||'', elo:d.elo||1000,
+        duelWins:d.duelWins||0, duelLosses:d.duelLosses||0,
+        clan:d.clan||'', isVip:!!d.isVip, banned:!!d.banned
+      }
+    };
+    renderProfileTabs();
+    updateUI();
+    profilePanel.style.display = 'flex';
+  } catch(e){ showToast('❌','Ошибка загрузки'); console.error(e); }
 }
 
-function showNameError(msg) {
-    nameError.textContent = msg;
-    nameError.style.display = 'block';
-    setTimeout(() => nameError.style.display = 'none', 2000);
+// 🔴 ФИКС 1: сброс активной вкладки на "stats"
+function renderProfileTabs(){
+  const isOther = !!viewingPlayer;
+  ['stats','achievements','skins','cosmetic','clan','duel','admin'].forEach(k=>{
+    const el = $('tab-'+k); if(el) el.classList.toggle('active', k === 'stats');
+  });
+  const tabs = isOther
+    ? [['stats','📊'],['achievements','🏆']]
+    : [['stats','📊'],['achievements','🏆'],['skins','🎨'],['cosmetic','✨'],['clan','🛡️'],['duel','⚔️']];
+  if(isAdmin && !isOther) tabs.push(['admin','👑']);
+  profileTabs.innerHTML = tabs.map(([k,l],i)=>
+    '<button class="profile-tab '+(i===0?'active':'')+'" data-tab="'+k+'">'+l+'</button>'
+  ).join('');
+  profileTabs.querySelectorAll('.profile-tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      profileTabs.querySelectorAll('.profile-tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      ['stats','achievements','skins','cosmetic','clan','duel','admin'].forEach(k=>{
+        const el = $('tab-'+k); if(el) el.classList.toggle('active', k === t.dataset.tab);
+      });
+      if(t.dataset.tab === 'clan') renderClanTab();
+      if(t.dataset.tab === 'duel') renderDuelTab();
+      if(t.dataset.tab === 'admin') renderAdminTab();
+    });
+  });
 }
 
-function showAchievementToast(ach) {
-    toastIcon.textContent = ach.icon;
-    toastText.textContent = ach.name + ' разблокировано!';
-    achievementToast.style.display = 'flex';
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-        achievementToast.style.display = 'none';
-        toastTimer = null;
-    }, 3000);
+function updateProfileHeader(){
+  const v = getView();
+  const nm = viewingPlayer ? viewingPlayer.name : playerName;
+  profileNameEl.textContent = (v.hasCrown?'👑 ':'') + nm;
+  profileNameEl.style.cssText = '';
+  if(v.isVip){
+    profileNameEl.style.cssText = 'color:#000;text-shadow:-1px -1px 0 #ffd700,1px -1px 0 #ffd700,-1px 1px 0 #ffd700,1px 1px 0 #ffd700,0 0 10px #ffd700';
+  } else if(v.nicknameColor && NICK_COLORS[v.nicknameColor]){
+    profileNameEl.style.cssText = NICK_COLORS[v.nicknameColor].css;
+  }
+  profileTitleEl.textContent = v.activeTitle || '';
+  profileClanEl.textContent = '';
+  const clanId = viewingPlayer ? viewingPlayer.clanId : state.clan;
+  if(clanId){
+    if(viewingPlayer && viewingPlayer.clanName){
+      profileClanEl.textContent = '🛡️ ' + viewingPlayer.clanName;
+    } else {
+      get(ref(db,'clans/'+clanId)).then(s=>{
+        const c = s.val(); if(c) profileClanEl.textContent = '🛡️ ' + c.name + (c.type==='vip'?' ✨':'');
+      }).catch(()=>{});
+    }
+  }
+  const frameId = v.isVip ? 'vip' : (v.avatarFrame || '');
+  const frame = FRAMES[frameId] || FRAMES[''];
+  avatarWrap.style.cssText = 'border:3px solid;' + frame.css;
+  vipCrown.style.display = v.isVip ? 'block' : 'none';
+  if(v.avatar) profileAvatar.src = v.avatar;
+  else profileAvatar.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23f1c40f'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle'%3E👤%3C/text%3E%3C/svg%3E";
+  $('change-avatar-btn').style.display = viewingPlayer ? 'none' : 'block';
 }
 
-function applySkin(skinId) {
-    if (lastAppliedSkin === skinId) return;
-    lastAppliedSkin = skinId;
-    clickBtn.className = '';
-    if (SKINS[skinId] && SKINS[skinId].class) clickBtn.classList.add(SKINS[skinId].class);
+function updateUI(){
+  updateProfileHeader();
+  renderStats();
+  renderAchievementsList();
+  if(!viewingPlayer){
+    renderSkinsGrid();
+    renderCosmeticTab();
+  }
 }
 
-// ============ РЕНДЕР ============
-function renderAchievements() {
-    const unlockedCount = Object.values(unlockedAchievements).filter(Boolean).length;
-    achievementsList.innerHTML = ACHIEVEMENTS.map(ach => {
-        const unlocked = !!unlockedAchievements[ach.id];
-        let progress = unlocked ? 100 : 0;
+// ============ СТАТИСТИКА ============
+function renderStats(){
+  const tab = $('tab-stats'); if(!tab) return;
+  const v = getView();
+  const isSelf = !viewingPlayer;
+  const power = isSelf ? getEffectivePower() : ((CLICK_LEVELS[v.clickLevel]||CLICK_LEVELS[0]).power);
+  const nextLvl = isSelf ? CLICK_LEVELS[state.clickLevel+1] : null;
+  const canUpgrade = !!(nextLvl && state.score >= nextLvl.cost);
+  const canPotion = isSelf && state.totalClicks >= 10000 && (Date.now() - state.potionLastUsed) > 1800000;
+  const potionActive = isSelf && isPotionActive();
 
-        if (!unlocked) {
-            if (ach.id in { first_click:1, novice:1, amateur:1, pro:1, master_clicker:1, legend_clicker:1, millionaire:1 }) {
-                const target = { first_click:1, novice:100, amateur:1000, pro:10000,
-                                 master_clicker:100000, legend_clicker:500000, millionaire:1000000 }[ach.id];
-                progress = Math.min(100, (totalClicks / target) * 100);
-            } else if (ach.id === 'regular') {
-                progress = Math.min(100, (loginStreak / 7) * 100);
-            } else if (ach.id === 'month_regular') {
-                progress = Math.min(100, (loginStreak / 30) * 100);
-            } else if (ach.id === 'collector') {
-                progress = Math.min(100, (unlockedCount / 8) * 100);
-            } else if (ach.id === 'master') {
-                progress = Math.min(100, (unlockedCount / 15) * 100);
-            } else if (ach.id === 'speedy') {
-                progress = Math.min(100, (maxCps / 20) * 100);
-            } else if (ach.id === 'lightning') {
-                progress = Math.min(100, (maxCps / 50) * 100);
-            }
-        }
+  let html = '';
+  html += '<div class="stat-row"><span>Всего кликов:</span><b>'+v.totalClicks+'</b></div>';
+  html += '<div class="stat-row"><span>Текущий счёт:</span><b>'+v.score+'</b></div>';
+  html += '<div class="stat-row"><span>Дата регистрации:</span><b>'+(v.joinDate||'-')+'</b></div>';
+  html += '<div class="stat-row"><span>Дней подряд:</span><b>'+v.loginStreak+'</b></div>';
+  html += '<div class="stat-row"><span>Сила клика:</span><b>+'+power+'</b></div>';
+  html += '<div class="stat-row"><span>Макс CPS:</span><b>'+v.maxCps+'</b></div>';
+  html += '<div class="stat-row"><span>ELO:</span><b>'+v.elo+'</b></div>';
+  html += '<div class="stat-row"><span>Побед / поражений:</span><b>'+v.duelWins+' / '+v.duelLosses+'</b></div>';
 
-        return '<div class="achievement-item" style="opacity:' + (unlocked ? 1 : 0.6) + ';">' +
-            '<div class="achievement-icon">' + ach.icon + '</div>' +
-            '<div class="achievement-info">' +
-                '<div class="achievement-name">' + ach.name + '</div>' +
-                '<div class="achievement-desc">' + ach.desc + '</div>' +
-                (!unlocked ? '<div class="achievement-progress"><div class="progress-bar" style="width:' + progress + '%;"></div></div>' : '') +
-            '</div>' +
-            '<div class="achievement-status">' + (unlocked ? '✅' : '🔒') + '</div>' +
-        '</div>';
-    }).join('');
-}
+  if(isSelf){
+    if(nextLvl){
+      html += '<div class="stat-row"><span>Прокачка (x'+(state.clickLevel+1)+' → x'+(state.clickLevel+2)+'):</span>'+
+              '<button class="btn green small" id="upgrade-btn" '+(canUpgrade?'':'disabled')+'>'+nextLvl.cost.toLocaleString()+' 🪙</button></div>';
+    } else {
+      html += '<div class="stat-row"><span>Прокачка:</span><b>МАКС (x10)</b></div>';
+    }
+    if(potionActive){
+      html += '<div class="stat-row"><span>Зелье x2:</span><b>⚗️ Активно</b></div>';
+    } else {
+      html += '<div class="stat-row"><span>Зелье x2 (5 мин):</span>'+
+              '<button class="btn purple small" id="potion-btn" '+(canPotion?'':'disabled')+'>Активировать</button></div>';
+    }
+    html += '<button class="btn purple" id="change-name-btn" style="width:100%;margin-top:10px">✏️ Сменить ник</button>';
+    html += '<div class="stat-row" style="margin-top:10px;flex-direction:column;align-items:flex-start"><span>ID (для админа):</span>'+
+            '<code id="uid-code" style="font-size:11px;color:#ffe066;user-select:all;cursor:pointer;margin-top:4px">'+playerUid+'</code></div>';
+  } else {
+    html += '<button class="btn purple" id="challenge-btn" style="width:100%;margin-top:10px">⚔️ Вызвать на дуэль</button>';
+    html += '<button class="btn red" id="report-btn" style="width:100%;margin-top:8px">🚩 Пожаловаться</button>';
+    if(viewingPlayer.clanId && !state.clan){
+      html += '<button class="btn green" id="join-clan-btn" style="width:100%;margin-top:8px">🛡️ Вступить в клан «'+escapeHTML(viewingPlayer.clanName||'')+'»</button>';
+    }
+    if(isAdmin){
+      html += '<button class="btn orange" id="vip-toggle-btn" style="width:100%;margin-top:8px">'+(v.isVip?'Снять VIP':'👑 Выдать VIP')+'</button>';
+      html += '<button class="btn red" id="ban-btn" style="width:100%;margin-top:8px">'+(v.banned?'Разбанить':'🚫 Забанить')+'</button>';
+    }
+  }
+  tab.innerHTML = html;
 
-function renderSkins() {
-    skinsGrid.innerHTML = Object.entries(SKINS).map(([id, skin]) => {
-        const unlocked = unlockedSkins.indexOf(id) >= 0;
-        const selected = activeSkin === id;
-        const bg = id === 'default' ? ' style="background:radial-gradient(circle at 30% 30%, #ffe066, #f39c12);"' : '';
-        return '<div class="skin-item ' + (unlocked ? '' : 'locked') + ' ' + (selected ? 'selected' : '') + '" data-skin="' + id + '">' +
-            '<div class="skin-preview ' + skin.class + '"' + bg + '></div>' +
-            '<div class="skin-name">' + skin.name + (unlocked ? '' : ' 🔒') + '</div>' +
-        '</div>';
-    }).join('');
-}
-
-function updateProfileUI() {
-    profileName.textContent = (hasCrown ? '👑 ' : '') + playerName;
-    currentScoreSpan.textContent = score;
-    totalClicksSpan.textContent = totalClicks;
-    joinDateSpan.textContent = joinDate || '-';
-    loginStreakSpan.textContent = loginStreak;
-    if (avatarBase64) profileAvatar.src = avatarBase64;
+  const up = $('upgrade-btn'); if(up) up.addEventListener('click', buyUpgrade);
+  const po = $('potion-btn'); if(po) po.addEventListener('click', usePotion);
+  const cn = $('change-name-btn'); if(cn) cn.addEventListener('click', changeName);
+  const ch = $('challenge-btn'); if(ch) ch.addEventListener('click', ()=>challengePlayer(viewingPlayer.name));
+  const rp = $('report-btn'); if(rp) rp.addEventListener('click', ()=>reportPlayer(viewingPlayer.name));
+  const jc = $('join-clan-btn'); if(jc) jc.addEventListener('click', ()=>joinClan(viewingPlayer.clanId, viewingPlayer.clanName));
+  const vt = $('vip-toggle-btn'); if(vt) vt.addEventListener('click', ()=>toggleVip(viewingPlayer.name, !getView().isVip));
+  const bn = $('ban-btn'); if(bn) bn.addEventListener('click', ()=>toggleBan(viewingPlayer.name, !getView().banned));
 }
 
 // ============ ДОСТИЖЕНИЯ ============
-async function checkAchievements() {
-    let unlockedCount = Object.values(unlockedAchievements).filter(Boolean).length;
-    const newly = [];
-    const newSkins = new Set(unlockedSkins);
-
-    let changed = true, safety = 0;
-    while (changed && safety++ < 5) {
-        changed = false;
-        for (const ach of ACHIEVEMENTS) {
-            if (unlockedAchievements[ach.id]) continue;
-            const stats = { totalClicks, loginStreak, maxCps, avatarChanged, nameChanged, unlockedCount };
-            if (ach.condition(stats)) {
-                unlockedAchievements[ach.id] = true;
-                unlockedCount++;
-                if (ach.skin) newSkins.add(ach.skin);
-                newly.push(ach);
-                changed = true;
-            }
-        }
+function renderAchievementsList(){
+  const v = getView();
+  const unlockedCount = Object.values(v.unlockedAchievements).filter(Boolean).length;
+  achListEl.innerHTML = ACHIEVEMENTS.map(a=>{
+    const unlocked = !!v.unlockedAchievements[a.id];
+    let progress = unlocked ? 100 : 0;
+    if(!unlocked){
+      const targets = {first_click:1,novice:100,amateur:1000,pro:10000,climber:50000,master_clicker:100000,legend:250000,legend_clicker:500000,millionaire:1000000};
+      if(targets[a.id]) progress = Math.min(100,(v.totalClicks/targets[a.id])*100);
+      else if(a.id==='regular') progress = Math.min(100,(v.loginStreak/7)*100);
+      else if(a.id==='month_regular') progress = Math.min(100,(v.loginStreak/30)*100);
+      else if(a.id==='collector') progress = Math.min(100,(unlockedCount/8)*100);
+      else if(a.id==='collector2') progress = Math.min(100,(unlockedCount/15)*100);
+      else if(a.id==='speedy') progress = Math.min(100,(v.maxCps/20)*100);
+      else if(a.id==='lightning') progress = Math.min(100,(v.maxCps/50)*100);
     }
+    return '<div class="achievement-item" style="opacity:'+(unlocked?1:.6)+'">'+
+      '<div class="achievement-icon">'+a.icon+'</div>'+
+      '<div class="achievement-info"><div class="achievement-name">'+a.name+'</div>'+
+      '<div class="achievement-desc">'+a.desc+'</div>'+
+      (!unlocked?'<div class="achievement-progress"><div class="progress-bar" style="width:'+progress+'%"></div></div>':'')+
+      '</div><div class="achievement-status">'+(unlocked?'✅':'🔒')+'</div></div>';
+  }).join('');
+}
 
-    if (newly.length === 0) return false;
+// ============ СКИНЫ ============
+function renderSkinsGrid(){
+  skinsEl.innerHTML = Object.entries(SKINS).map(([id,s])=>{
+    const unlocked = state.unlockedSkins.indexOf(id) >= 0;
+    const selected = state.activeSkin === id;
+    const bg = id==='default' ? ' style="background:radial-gradient(circle at 30% 30%,#ffe066,#f39c12)"' : '';
+    return '<div class="skin-item '+(unlocked?'':'locked')+' '+(selected?'selected':'')+'" data-skin="'+id+'">'+
+      '<div class="skin-preview '+s.class+'"'+bg+'></div>'+
+      '<div class="skin-name">'+s.name+(unlocked?'':' 🔒')+'</div></div>';
+  }).join('');
+  skinsEl.querySelectorAll('.skin-item').forEach(item=>{
+    item.addEventListener('click', ()=>selectSkin(item.dataset.skin));
+  });
+}
 
-    unlockedSkins = [...newSkins];
-    const updates = { achievements: unlockedAchievements, unlockedSkins };
+// ============ КОСМЕТИКА ============
+function renderCosmeticTab(){
+  const tab = $('tab-cosmetic'); if(!tab) return;
+  const bgOpts = BACKGROUNDS.map(b=>
+    '<div class="cosmetic-opt '+(state.background===b.id?'selected':'')+'" data-bg="'+b.id+'">'+b.name+'</div>'
+  ).join('');
+  const ncOpts = Object.entries(NICK_COLORS).map(([id,c])=>{
+    const unlocked = !c.requires || state.unlockedSkins.indexOf(c.requires) >= 0;
+    return '<div class="cosmetic-opt '+(state.nicknameColor===id?'selected':'')+' '+(unlocked?'':'locked')+'" data-nc="'+id+'">'+c.name+'</div>';
+  }).join('');
+  const frOpts = Object.entries(FRAMES).map(([id,f])=>{
+    if(f.vipOnly && !state.isVip) return '';
+    const unlocked = !f.requires || state.unlockedAchievements[f.requires];
+    return '<div class="cosmetic-opt '+(state.avatarFrame===id?'selected':'')+' '+(unlocked?'':'locked')+'" data-fr="'+id+'">'+f.name+'</div>';
+  }).join('');
+  const tiOpts = ACHIEVEMENTS.filter(a=>state.unlockedAchievements[a.id] && a.title).map(a=>
+    '<div class="cosmetic-opt '+(state.activeTitle===a.title?'selected':'')+'" data-ti="'+a.title+'">'+a.title+'</div>'
+  ).join('');
+  tab.innerHTML =
+    '<div class="cosmetic-row"><h4>🖼️ Фон</h4><div class="cosmetic-options">'+bgOpts+'</div></div>'+
+    '<div class="cosmetic-row"><h4>🎨 Цвет ника</h4><div class="cosmetic-options">'+ncOpts+'</div></div>'+
+    '<div class="cosmetic-row"><h4>🖼️ Рамка аватара</h4><div class="cosmetic-options">'+frOpts+'</div></div>'+
+    '<div class="cosmetic-row"><h4>🏷️ Титул</h4><div class="cosmetic-options">'+(tiOpts||'<i style="color:#888;font-size:12px">Нет открытых титулов</i>')+'</div></div>';
+  tab.querySelectorAll('[data-bg]').forEach(el=>el.addEventListener('click', ()=>selectBg(el.dataset.bg)));
+  tab.querySelectorAll('[data-nc]').forEach(el=>el.addEventListener('click', ()=>{ if(!el.classList.contains('locked')) selectNickColor(el.dataset.nc); }));
+  tab.querySelectorAll('[data-fr]').forEach(el=>el.addEventListener('click', ()=>{ if(!el.classList.contains('locked')) selectFrame(el.dataset.fr); }));
+  tab.querySelectorAll('[data-ti]').forEach(el=>el.addEventListener('click', ()=>selectTitle(el.dataset.ti)));
+}
 
-    const allUnlocked = ACHIEVEMENTS.every(a => unlockedAchievements[a.id]);
-    if (allUnlocked && !hasCrown) {
-        hasCrown = true;
-        updates.hasCrown = true;
-        update(ref(db, 'board/' + playerName), { hasCrown: true }).catch(() => {});
+// ============ КЛАН ============
+function renderClanTab(){
+  const tab = $('tab-clan'); if(!tab) return;
+  if(state.clan){
+    tab.innerHTML = '<div class="stat-row"><span>Клан:</span><b id="clan-name-inline">Загрузка...</b></div>'+
+      '<div id="clan-members"></div>'+
+      '<button class="btn red" id="leave-clan-btn" style="width:100%;margin-top:10px">🚪 Выйти из клана</button>';
+    get(ref(db,'clans/'+state.clan)).then(s=>{
+      const c = s.val();
+      if(!c){ state.clan=''; renderClanTab(); return; }
+      const maxMem = c.type==='vip' ? 5 : 20;
+      const members = Object.keys(c.members||{});
+      $('clan-name-inline').innerHTML = '🛡️ '+escapeHTML(c.name)+(c.type==='vip'?' <span style="color:#ffd700">VIP</span>':'');
+      $('clan-members').innerHTML = '<div class="stat-row" style="flex-direction:column;align-items:flex-start"><span>Участники ('+members.length+'/'+maxMem+'):</span>'+
+        '<span style="font-size:12px;color:#aaa;margin-top:4px;word-break:break-word">'+escapeHTML(members.join(', '))+'</span></div>';
+    });
+    $('leave-clan-btn').addEventListener('click', leaveClan);
+  } else {
+    tab.innerHTML = '<div class="stat-row"><span>Ты не в клане</span></div>'+
+      '<button class="btn green" id="create-clan-btn" style="width:100%;margin-top:10px">➕ Создать клан</button>'+
+      (isAdmin?'<button class="btn orange" id="create-vip-clan-btn" style="width:100%;margin-top:8px">👑 Создать VIP-клан (макс 5)</button>':'');
+    $('create-clan-btn').addEventListener('click', ()=>createClan('normal'));
+    const vc = $('create-vip-clan-btn');
+    if(vc) vc.addEventListener('click', ()=>createClan('vip'));
+  }
+}
+
+// ============ ДУЭЛЬ ТАБ ============
+function renderDuelTab(){
+  const tab = $('tab-duel'); if(!tab) return;
+  tab.innerHTML =
+    '<div class="stat-row"><span>ELO рейтинг:</span><b>'+state.elo+'</b></div>'+
+    '<div class="stat-row"><span>Побед:</span><b>'+state.duelWins+'</b></div>'+
+    '<div class="stat-row"><span>Поражений:</span><b>'+state.duelLosses+'</b></div>'+
+    '<div class="stat-row" style="flex-direction:column;align-items:flex-start"><span>Как играть:</span>'+
+    '<span style="font-size:12px;color:#aaa;margin-top:4px">Открой профиль игрока в топе → «⚔️ Вызвать на дуэль». Дуэль длится 10 секунд. Кто больше кликнет — тот победил.</span></div>';
+}
+
+// ============ АДМИН ТАБ ============
+function renderAdminTab(){
+  const tab = $('tab-admin'); if(!tab || !isAdmin) return;
+  tab.innerHTML = '<div class="stat-row"><span>Загрузка...</span></div>';
+  get(ref(db,'reports')).then(snap=>{
+    const reps = snap.val() || {};
+    const entries = Object.entries(reps).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+    if(entries.length===0){ tab.innerHTML='<div class="stat-row"><span>Жалоб нет</span></div>'; return; }
+    tab.innerHTML = entries.slice(0,50).map(([id,r])=>
+      '<div class="achievement-item">'+
+      '<div class="achievement-info">'+
+      '<div class="achievement-name">🚩 '+escapeHTML(r.target)+'</div>'+
+      '<div class="achievement-desc">от '+escapeHTML(r.from)+': '+escapeHTML(r.reason||'—')+'</div>'+
+      '</div>'+
+      '<button class="btn red small" data-ban="'+escapeHTML(r.target)+'">Забанить</button>'+
+      '</div>'
+    ).join('');
+    tab.querySelectorAll('[data-ban]').forEach(b=>b.addEventListener('click', ()=>toggleBan(b.dataset.ban, true)));
+  }).catch(e=>{ tab.innerHTML='<div class="stat-row"><span>Ошибка: '+e.message+'</span></div>'; });
+}
+
+// ============ КЛИК ============
+function handleClick(x, y){
+  if(!isReady || isDueling) return;
+  if(state.banned){ showToast('🚫','Ты забанен'); return; }
+  const now = performance.now();
+  clickTimes.push(now);
+  clickTimes = clickTimes.filter(t=>now-t<1000);
+  if(clickTimes.length > state.maxCps){
+    state.maxCps = clickTimes.length;
+    update(ref(db,'users/'+playerName), { maxCps: state.maxCps }).catch(()=>{});
+  }
+  const power = getEffectivePower();
+  state.score += power;
+  state.totalClicks += power;
+  updateScoreUI();
+  update(ref(db), {
+    ['users/'+playerName+'/score']: increment(power),
+    ['users/'+playerName+'/totalClicks']: increment(power),
+    ['board/'+playerName+'/score']: increment(power)
+  }).catch(e=>console.error(e));
+  createParticle(x, y);
+  checkAchievements();
+}
+
+function createParticle(x, y){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = '🪙';
+  const dx = (Math.random()-.5)*250;
+  const dy = (Math.random()-.5)*250-50;
+  p.style.left = (x-25)+'px';
+  p.style.top = (y-25)+'px';
+  p.style.setProperty('--x', dx+'px');
+  p.style.setProperty('--y', dy+'px');
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(), 650);
+}
+
+clickBtn.addEventListener('pointerdown', e=>handleClick(e.clientX, e.clientY));
+clickBtn.addEventListener('click', e=>e.preventDefault());
+clickBtn.addEventListener('contextmenu', e=>e.preventDefault());
+
+// ============ ДОСТИЖЕНИЯ ПРОВЕРКА (с guard) ============
+async function checkAchievements(){
+  if(viewingPlayer) return false;
+  const forName = playerName;
+  let unlockedCount = Object.values(state.unlockedAchievements).filter(Boolean).length;
+  const newly = [];
+  const newSkins = new Set(state.unlockedSkins);
+  let changed = true, safety = 0;
+  while(changed && safety++ < 5){
+    changed = false;
+    for(const a of ACHIEVEMENTS){
+      if(state.unlockedAchievements[a.id]) continue;
+      const stats = {
+        totalClicks: state.totalClicks, loginStreak: state.loginStreak,
+        maxCps: state.maxCps, avatarChanged: state.avatarChanged,
+        nameChanged: state.nameChanged, unlockedCount,
+        duelWins: state.duelWins, inClan: !!state.clan, usedPotion: state.usedPotion
+      };
+      if(a.cond(stats)){
+        state.unlockedAchievements[a.id] = true;
+        unlockedCount++;
+        if(a.skin) newSkins.add(a.skin);
+        newly.push(a);
+        changed = true;
+      }
     }
-
+  }
+  if(newly.length === 0) return false;
+  if(playerName !== forName) return false; // name changed mid-check — abort
+  state.unlockedSkins = [...newSkins];
+  const updates = { achievements: state.unlockedAchievements, unlockedSkins: state.unlockedSkins };
+  const allUnlocked = ACHIEVEMENTS.every(a=>state.unlockedAchievements[a.id]);
+  if(allUnlocked && !state.hasCrown){
     try {
-        await update(ref(db, 'users/' + playerName), updates);
-    } catch (e) {
-        console.error('save achievements:', e);
-    }
-
-    newly.forEach(showAchievementToast);
-    renderAchievements();
-    renderSkins();
-    return true;
+      await update(ref(db,'board/'+forName), { hasCrown: true });
+      state.hasCrown = true;
+      updates.hasCrown = true;
+    } catch(e){ console.error('hasCrown:', e); }
+  }
+  try { await update(ref(db,'users/'+forName), updates); } catch(e){ console.error(e); }
+  newly.forEach(a=>showToast(a.icon, a.name+' разблокировано!'));
+  if(profilePanel.style.display === 'flex') { renderAchievementsList(); renderSkinsGrid(); }
+  return true;
 }
 
 // ============ СОЗДАНИЕ ПОЛЬЗОВАТЕЛЯ ============
-async function ensureUser(name) {
-    const snap = await get(ref(db, 'users/' + name));
-    if (!snap.exists()) {
-        const initial = {
-            score: 0, totalClicks: 0,
-            joinDate: new Date().toDateString(),
-            loginStreak: 1, lastLogin: new Date().toDateString(),
-            profile: { avatar: '' },
-            achievements: {}, unlockedSkins: ['default'],
-            activeSkin: 'default', hasCrown: false,
-            maxCps: 0, avatarChanged: false, nameChanged: false
-        };
-        await set(ref(db, 'users/' + name), initial);
-        await set(ref(db, 'board/' + name), { score: 0, hasCrown: false });
-    } else {
-        const boardSnap = await get(ref(db, 'board/' + name));
-        if (!boardSnap.exists()) {
-            const d = snap.val() || {};
-            await set(ref(db, 'board/' + name), { score: d.score || 0, hasCrown: !!d.hasCrown });
-        }
+async function ensureUser(name){
+  const snap = await get(ref(db,'users/'+name));
+  if(!snap.exists()){
+    const initial = {
+      uid: playerUid,
+      score:0, totalClicks:0, joinDate: new Date().toDateString(),
+      loginStreak:1, lastLogin: new Date().toDateString(),
+      profile:{avatar:''}, achievements:{}, unlockedSkins:['default'],
+      activeSkin:'default', hasCrown:false, maxCps:0,
+      avatarChanged:false, nameChanged:false, clickLevel:0,
+      background:'default', nicknameColor:'', avatarFrame:'', activeTitle:'',
+      potionUntil:0, potionLastUsed:0, usedPotion:false,
+      elo:1000, duelWins:0, duelLosses:0, clan:'', isVip:false, banned:false
+    };
+    await set(ref(db,'users/'+name), initial);
+    await set(ref(db,'board/'+name), {
+      score:0, hasCrown:false, isVip:false, clanName:'',
+      activeSkin:'default', nicknameColor:'', activeTitle:'', elo:1000
+    });
+  } else {
+    const d = snap.val() || {};
+    if(!d.uid){ await update(ref(db,'users/'+name), { uid: playerUid }); }
+    const bs = await get(ref(db,'board/'+name));
+    if(!bs.exists()){
+      await set(ref(db,'board/'+name), {
+        score:d.score||0, hasCrown:!!d.hasCrown, isVip:!!d.isVip,
+        clanName:'', activeSkin:d.activeSkin||'default',
+        nicknameColor:d.nicknameColor||'', activeTitle:d.activeTitle||'', elo:d.elo||1000
+      });
     }
+  }
 }
 
-// ============ СИНХРОНИЗАЦИЯ ============
-function setupSync() {
-    if (unsubUser) { unsubUser(); unsubUser = null; }
-
-    const userRef = ref(db, 'users/' + playerName);
-    unsubUser = onValue(userRef, async (snap) => {
-        const data = snap.val();
-        if (!data) return;
-
-        score       = Math.max(score,       Number(data.score)       || 0);
-        totalClicks = Math.max(totalClicks, Number(data.totalClicks) || 0);
-
-        joinDate             = data.joinDate || '';
-        avatarBase64         = (data.profile && data.profile.avatar) || '';
-        unlockedAchievements = data.achievements || {};
-        unlockedSkins        = Array.isArray(data.unlockedSkins) ? data.unlockedSkins : ['default'];
-        activeSkin           = data.activeSkin || 'default';
-        hasCrown             = !!data.hasCrown;
-        loginStreak          = data.loginStreak || 1;
-        maxCps               = data.maxCps || 0;
-        avatarChanged        = !!data.avatarChanged;
-        nameChanged          = !!data.nameChanged;
-
-        countDisplay.textContent = score;
-        applySkin(activeSkin);
-        updateProfileUI();
-        renderAchievements();
-        renderSkins();
-
-        const lastLogin = data.lastLogin || '';
-        const today = new Date().toDateString();
-        if (lastLogin !== today) {
-            const yesterday = new Date(Date.now() - 86400000).toDateString();
-            const newStreak = (lastLogin === yesterday) ? (loginStreak + 1) : 1;
-            await update(userRef, { lastLogin: today, loginStreak: newStreak });
-        }
-
-        await checkAchievements();
-    });
+// ============ СИНХРОНИЗАЦИЯ (с guard от смены ника) ============
+function setupSync(){
+  if(unsubUser){ unsubUser(); unsubUser = null; }
+  const forName = playerName;               // 🔴 ФИКС 3: захват имени
+  const userRef = ref(db,'users/'+forName);
+  unsubUser = onValue(userRef, async snap=>{
+    if(playerName !== forName) return;      // guard: имя сменилось — выходим
+    const d = snap.val();
+    if(!d) return;
+    state.score = Math.max(state.score, Number(d.score)||0);
+    state.totalClicks = Math.max(state.totalClicks, Number(d.totalClicks)||0);
+    state.joinDate = d.joinDate||'';
+    state.avatar = (d.profile && d.profile.avatar) || '';
+    state.unlockedAchievements = d.achievements || {};
+    state.unlockedSkins = Array.isArray(d.unlockedSkins) ? d.unlockedSkins : ['default'];
+    state.activeSkin = d.activeSkin || 'default';
+    state.hasCrown = !!d.hasCrown;
+    state.loginStreak = d.loginStreak || 1;
+    state.maxCps = d.maxCps || 0;
+    state.avatarChanged = !!d.avatarChanged;
+    state.nameChanged = !!d.nameChanged;
+    state.clickLevel = Number(d.clickLevel) || 0;
+    state.background = d.background || 'default';
+    state.nicknameColor = d.nicknameColor || '';
+    state.avatarFrame = d.avatarFrame || '';
+    state.activeTitle = d.activeTitle || '';
+    state.potionUntil = Number(d.potionUntil) || 0;
+    state.potionLastUsed = Number(d.potionLastUsed) || 0;
+    state.usedPotion = !!d.usedPotion;
+    state.elo = Number(d.elo) || 1000;
+    state.duelWins = Number(d.duelWins) || 0;
+    state.duelLosses = Number(d.duelLosses) || 0;
+    state.clan = d.clan || '';
+    state.isVip = !!d.isVip;
+    state.banned = !!d.banned;
+    applySkin(state.activeSkin);
+    applyBackground(state.background);
+    updateScoreUI();
+    if(!viewingPlayer && profilePanel.style.display === 'flex') updateUI();
+    const lastLogin = d.lastLogin || '';
+    const today = new Date().toDateString();
+    if(lastLogin !== today){
+      const yesterday = new Date(Date.now()-86400000).toDateString();
+      const newStreak = (lastLogin === yesterday) ? (state.loginStreak+1) : 1;
+      if(playerName !== forName) return;     // guard перед записью
+      await update(userRef, { lastLogin: today, loginStreak: newStreak });
+    }
+    if(playerName !== forName) return;       // guard перед checkAchievements
+    await checkAchievements();
+  });
 }
 
 // ============ ЛИДЕРБОРД ============
-onValue(ref(db, 'board'), (snap) => {
+function setupBoard(){
+  if(unsubBoard){ unsubBoard(); unsubBoard = null; }
+  unsubBoard = onValue(ref(db,'board'), snap=>{
     const data = snap.val() || {};
     const sorted = Object.entries(data)
-        .map(([name, v]) => ({ name, score: Number(v.score) || 0, hasCrown: !!v.hasCrown }))
-        .sort((a, b) => b.score - a.score);
-    if (sorted.length === 0) {
-        leaderList.innerHTML = '<div class="entry"><span>Пока пусто</span></div>';
-        return;
-    }
-    leaderList.innerHTML = sorted.map(u => {
-        const n = escapeHTML(u.name);
-        const display = u.hasCrown ? '👑 ' + n : n;
-        const style = u.hasCrown ? 'style="color:#FFD700;font-weight:bold;"' : '';
-        const cls = u.name === playerName ? 'entry me' : 'entry';
-        return '<div class="' + cls + '"><span ' + style + '>' + display + '</span><b>' + u.score + '</b></div>';
+      .map(([name,v])=>({
+        name, score:Number(v.score)||0, hasCrown:!!v.hasCrown,
+        isVip:!!v.isVip, clanName:v.clanName||'',
+        nicknameColor:v.nicknameColor||'', activeTitle:v.activeTitle||'',
+        elo:Number(v.elo)||1000
+      }))
+      .sort((a,b)=>b.score - a.score);
+    if(sorted.length === 0){ leaderList.innerHTML='<div class="entry"><span>Пока пусто</span></div>'; return; }
+    leaderList.innerHTML = sorted.map((u,i)=>{
+      const rank = i+1;
+      const medal = getRankMedal(rank);
+      let nickStyle = '';
+      if(u.isVip){
+        nickStyle = 'color:#000;text-shadow:-1px -1px 0 #ffd700,1px -1px 0 #ffd700,-1px 1px 0 #ffd700,1px 1px 0 #ffd700,0 0 10px #ffd700';
+      } else if(u.nicknameColor && NICK_COLORS[u.nicknameColor]){
+        nickStyle = NICK_COLORS[u.nicknameColor].css;
+      }
+      const clanHtml = u.clanName ? '<div class="entry-clan">🛡️ '+escapeHTML(u.clanName)+'</div>' : '';
+      const cls = u.name === playerName ? 'entry me' : 'entry';
+      return '<div class="'+cls+'" data-player="'+escapeHTML(u.name)+'">'+
+        '<div class="entry-left"><div class="entry-name">'+
+        '<span class="entry-rank">'+medal+'</span>'+
+        '<span style="'+nickStyle+'">'+(u.hasCrown?'👑 ':'')+escapeHTML(u.name)+'</span>'+
+        '</div>'+clanHtml+'</div>'+
+        '<b>'+u.score.toLocaleString()+'</b></div>';
     }).join('');
-});
-
-// ============ КЛИК ============
-function handleClick(x, y) {
-    if (!isReady) return;
-
-    const now = performance.now();
-    clickTimes.push(now);
-    clickTimes = clickTimes.filter(t => now - t < 1000);
-    if (clickTimes.length > maxCps) {
-        maxCps = clickTimes.length;
-        update(ref(db, 'users/' + playerName), { maxCps }).catch(() => {});
-    }
-
-    score++;
-    totalClicks++;
-    countDisplay.textContent = score;
-
-    update(ref(db), {
-        ['users/' + playerName + '/score']:       increment(1),
-        ['users/' + playerName + '/totalClicks']: increment(1),
-        ['board/' + playerName + '/score']:       increment(1)
-    }).catch(e => console.error('save click:', e));
-
-    createParticle(x, y);
-    checkAchievements();
-}
-
-function createParticle(x, y) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    p.textContent = '🪙';
-    const dx = (Math.random() - 0.5) * 250;
-    const dy = (Math.random() - 0.5) * 250 - 50;
-    p.style.left = (x - 25) + 'px';
-    p.style.top  = (y - 25) + 'px';
-    p.style.setProperty('--x', dx + 'px');
-    p.style.setProperty('--y', dy + 'px');
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 650);
-}
-
-clickBtn.addEventListener('pointerdown', (e) => {
-    handleClick(e.clientX, e.clientY);
-});
-clickBtn.addEventListener('click', (e) => e.preventDefault());
-clickBtn.addEventListener('contextmenu', (e) => e.preventDefault());
-
-// ============ ПРОФИЛЬ ============
-profileBtn.addEventListener('click', () => {
-    updateProfileUI();
-    renderAchievements();
-    renderSkins();
-    profilePanel.style.display = 'flex';
-});
-profileClose.addEventListener('click', () => { profilePanel.style.display = 'none'; });
-
-document.querySelectorAll('.profile-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        $('tab-stats').style.display = 'none';
-        $('tab-achievements').style.display = 'none';
-        $('tab-skins').style.display = 'none';
-        $('tab-' + tab.dataset.tab).style.display = 'block';
+    leaderList.querySelectorAll('.entry[data-player]').forEach(el=>{
+      el.addEventListener('click', ()=>openOtherProfile(el.dataset.player));
     });
-});
+  });
+}
 
-skinsGrid.addEventListener('click', async (e) => {
-    const item = e.target.closest('[data-skin]');
-    if (!item) return;
-    const id = item.dataset.skin;
-    if (unlockedSkins.indexOf(id) < 0) return;
-    activeSkin = id;
-    applySkin(id);
-    renderSkins();
-    try { await update(ref(db, 'users/' + playerName), { activeSkin: id }); } catch (err) { console.error(err); }
-});
+// ============ ПРОКАЧКА (ФИКС 4: increment вместо set) ============
+async function buyUpgrade(){
+  const next = CLICK_LEVELS[state.clickLevel+1];
+  if(!next) return;
+  if(state.score < next.cost){ showToast('❌','Недостаточно кликов'); return; }
+  try {
+    const cost = next.cost;
+    const txResult = await runTransaction(ref(db,'users/'+playerName+'/score'), cur=>{
+      if(!cur || cur < cost) return;
+      return cur - cost;
+    });
+    if(!txResult.committed){ showToast('❌','Ошибка прокачки'); return; }
+    await update(ref(db,'users/'+playerName), { clickLevel: increment(1) }); // 🔴 increment
+    await update(ref(db,'board/'+playerName), { score: increment(-cost) });
+    state.clickLevel += 1;
+    state.score = Math.max(0, state.score - cost);
+    showToast('⬆️', 'Уровень прокачки x'+(state.clickLevel+1));
+    updateScoreUI();
+    updateUI();
+  } catch(e){ showToast('❌', e.message); }
+}
 
-// ============ СМЕНА НИКА ============
-changeNameBtn.addEventListener('click', async () => {
-    const raw = prompt('Новый ник (2–20 символов, без . # $ [ ] /):', playerName);
-    if (raw === null) return;
-    const newName = raw.trim();
+async function usePotion(){
+  if(state.totalClicks < 10000){ showToast('❌','Нужно 10 000 кликов'); return; }
+  if(Date.now() - state.potionLastUsed < 1800000){ showToast('❌','Зелье перезаряжается'); return; }
+  const until = Date.now() + 5*60*1000;
+  state.potionUntil = until;
+  state.potionLastUsed = Date.now();
+  state.usedPotion = true;
+  await update(ref(db,'users/'+playerName), { potionUntil:until, potionLastUsed:state.potionLastUsed, usedPotion:true });
+  showToast('⚗️','x2 кликов на 5 минут!');
+  updatePowerUI(); renderStats();
+  checkAchievements();
+}
 
-    if (!isValidName(newName)) {
-        showNameError('❌ Недопустимый ник');
-        return;
+setInterval(()=>{
+  if(isPotionActive()){
+    const left = Math.ceil((state.potionUntil - Date.now())/1000);
+    if(left > 0){
+      potionWidget.style.display = 'block';
+      potionTimer.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+      updatePowerUI();
+    } else {
+      potionWidget.style.display = 'none';
+      updatePowerUI();
+      if(profilePanel.style.display === 'flex' && !viewingPlayer) renderStats();
     }
-    if (newName === playerName) return;
+  } else if(potionWidget.style.display === 'block'){
+    potionWidget.style.display = 'none';
+    updatePowerUI();
+  }
+}, 1000);
 
+// ============ КОСМЕТИКА ============
+async function selectBg(id){
+  state.background = id; applyBackground(id);
+  await update(ref(db,'users/'+playerName), { background: id });
+  renderCosmeticTab();
+}
+async function selectNickColor(id){
+  state.nicknameColor = id;
+  await update(ref(db,'users/'+playerName), { nicknameColor: id });
+  await update(ref(db,'board/'+playerName), { nicknameColor: id });
+  renderCosmeticTab(); updateProfileHeader();
+}
+async function selectFrame(id){
+  state.avatarFrame = id;
+  await update(ref(db,'users/'+playerName), { avatarFrame: id });
+  renderCosmeticTab(); updateProfileHeader();
+}
+async function selectTitle(t){
+  state.activeTitle = t;
+  await update(ref(db,'users/'+playerName), { activeTitle: t });
+  await update(ref(db,'board/'+playerName), { activeTitle: t });
+  renderCosmeticTab(); updateProfileHeader();
+}
+
+// ============ СКИНЫ ============
+async function selectSkin(id){
+  if(state.unlockedSkins.indexOf(id) < 0) return;
+  state.activeSkin = id;
+  applySkin(id);
+  await update(ref(db,'users/'+playerName), { activeSkin: id });
+  await update(ref(db,'board/'+playerName), { activeSkin: id });
+  renderSkinsGrid();
+}
+
+// ============ СМЕНА НИКА (с cleanup дуэлей) ============
+async function changeName(){
+  const raw = prompt('Новый ник (2–20 символов, без . # $ [ ] /):', playerName);
+  if(raw === null) return;
+  const newName = raw.trim();
+  if(!isValidName(newName)){ showNameError('❌ Недопустимый ник'); return; }
+  if(newName === playerName) return;
+  try {
+    if((await get(ref(db,'users/'+newName))).exists()){ showNameError('❌ Имя занято'); return; }
+    const oldName = playerName;
+    const oldData = (await get(ref(db,'users/'+oldName))).val() || {};
+    const oldBoard = (await get(ref(db,'board/'+oldName))).val() || {};
+    if(unsubUser){ unsubUser(); unsubUser = null; }
+    await set(ref(db,'users/'+newName), Object.assign({}, oldData, { nameChanged: true }));
+    await set(ref(db,'board/'+newName), Object.assign({}, oldBoard, { nameChanged: true }));
+    await remove(ref(db,'users/'+oldName));
+    await remove(ref(db,'board/'+oldName));
+    // 🔴 ФИКС 3: чистим pending-дуэли со старым именем
     try {
-        if ((await get(ref(db, 'users/' + newName))).exists()) {
-            showNameError('❌ Имя занято!');
-            return;
+      const duelsSnap = await get(ref(db,'duels'));
+      const duels = duelsSnap.val() || {};
+      for(const [id,d] of Object.entries(duels)){
+        if(d && d.status === 'pending' && (d.challenger === oldName || d.opponent === oldName)){
+          await remove(ref(db,'duels/'+id));
         }
+      }
+    } catch(e){ console.error('cleanup duels:', e); }
+    playerName = newName;
+    state.nameChanged = true;
+    localStorage.setItem('clickerName', playerName);
+    viewingPlayer = null;
+    profilePanel.style.display = 'none';
+    setupSync();
+    showToast('✏️','Ник изменён на '+newName);
+  } catch(e){ showNameError('❌ '+e.message); setupSync(); }
+}
 
-        const oldName = playerName;
-        const oldData = (await get(ref(db, 'users/' + oldName))).val() || {};
-
-        if (unsubUser) { unsubUser(); unsubUser = null; }
-
-        const renamed = Object.assign({}, oldData, { nameChanged: true });
-        await set(ref(db, 'users/' + newName), renamed);
-        await set(ref(db, 'board/' + newName), {
-            score: oldData.score || 0,
-            hasCrown: !!oldData.hasCrown
-        });
-        await remove(ref(db, 'users/' + oldName));
-        await remove(ref(db, 'board/' + oldName));
-
-        playerName = newName;
-        nameChanged = true;
-        localStorage.setItem('clickerName', playerName);
-        setupSync();
-    } catch (e) {
-        console.error('Rename failed:', e);
-        showNameError('❌ Не удалось: ' + e.message);
-        setupSync();
-    }
-});
-
-// ============ СМЕНА АВАТАРА ============
-changeAvatarBtn.addEventListener('click', () => avatarFileInput.click());
-avatarFileInput.addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const size = 128;
-            canvas.width = canvas.height = size;
-            canvas.getContext('2d').drawImage(img, 0, 0, size, size);
-            const compressed = canvas.toDataURL('image/jpeg', 0.7);
-            avatarBase64 = compressed;
-            profileAvatar.src = compressed;
-            update(ref(db, 'users/' + playerName), {
-                'profile/avatar': compressed,
-                avatarChanged: true
-            }).catch(err => console.error(err));
-        };
-        img.src = ev.target.result;
+// ============ АВАТАР ============
+$('change-avatar-btn').addEventListener('click', ()=>avatarFileInput.click());
+avatarFileInput.addEventListener('change', e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      c.getContext('2d').drawImage(img, 0, 0, 128, 128);
+      const compressed = c.toDataURL('image/jpeg', 0.7);
+      state.avatar = compressed;
+      profileAvatar.src = compressed;
+      update(ref(db,'users/'+playerName), { 'profile/avatar':compressed, avatarChanged:true });
     };
-    reader.readAsDataURL(file);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
 });
 
-// ============ ЛИДЕРБОРД: СВОРАЧИВАНИЕ ============
-const lb = $('leaderboard');
-$('leader-header').addEventListener('click', (e) => {
-    e.stopPropagation();
-    lb.classList.toggle('collapsed');
+// ============ КЛАНЫ ============
+async function createClan(type){
+  if(type === 'vip' && !isAdmin){ showToast('❌','Только админ'); return; }
+  if(state.clan){ showToast('❌','Ты уже в клане'); return; }
+  const name = prompt('Название клана (2–20 символов):');
+  if(!name || name.trim().length < 2 || name.trim().length > 20){ showToast('❌','Некорректное имя'); return; }
+  try {
+    const id = push(ref(db,'clans')).key;
+    await set(ref(db,'clans/'+id), {
+      name: name.trim(), owner: playerName, type,
+      members: { [playerName]: true }, createdAt: Date.now()
+    });
+    await update(ref(db,'users/'+playerName), { clan: id });
+    await update(ref(db,'board/'+playerName), { clanName: name.trim() });
+    state.clan = id;
+    showToast('🛡️','Клан «'+name.trim()+'» создан!');
+    renderClanTab(); updateProfileHeader();
+    checkAchievements();
+  } catch(e){ showToast('❌', e.message); }
+}
+
+async function joinClan(clanId, clanName){
+  if(state.clan){ showToast('❌','Ты уже в клане'); return; }
+  try {
+    const c = (await get(ref(db,'clans/'+clanId))).val();
+    if(!c){ showToast('❌','Клан не найден'); return; }
+    const max = c.type==='vip' ? 5 : 20;
+    if(Object.keys(c.members||{}).length >= max){ showToast('❌','Клан заполнен'); return; }
+    await update(ref(db,'clans/'+clanId+'/members'), { [playerName]: true });
+    await update(ref(db,'users/'+playerName), { clan: clanId });
+    await update(ref(db,'board/'+playerName), { clanName: clanName });
+    state.clan = clanId;
+    showToast('🛡️','Ты вступил в «'+clanName+'»');
+    profilePanel.style.display = 'none';
+    checkAchievements();
+  } catch(e){ showToast('❌', e.message); }
+}
+
+async function leaveClan(){
+  if(!state.clan) return;
+  try {
+    await remove(ref(db,'clans/'+state.clan+'/members/'+playerName));
+    await update(ref(db,'users/'+playerName), { clan: '' });
+    await update(ref(db,'board/'+playerName), { clanName: null });
+    state.clan = '';
+    showToast('🚪','Ты покинул клан');
+    renderClanTab(); updateProfileHeader();
+  } catch(e){ showToast('❌', e.message); }
+}
+
+// ============ АДМИН / VIP / БАН ============
+async function toggleVip(name, val){
+  try {
+    await update(ref(db,'users/'+name), { isVip: val });
+    await update(ref(db,'board/'+name), { isVip: val });
+    showToast(val?'👑':'','VIP '+(val?'выдан ':'снят с ')+name);
+    if(viewingPlayer){ viewingPlayer.data.isVip = val; renderStats(); updateProfileHeader(); }
+  } catch(e){ showToast('❌', e.message); }
+}
+
+async function toggleBan(name, val){
+  try {
+    await update(ref(db,'users/'+name), { banned: val });
+    showToast(val?'🚫':'✅', name+(val?' забанен':' разбанен'));
+    if(viewingPlayer){ viewingPlayer.data.banned = val; renderStats(); }
+  } catch(e){ showToast('❌', e.message); }
+}
+
+async function reportPlayer(target){
+  const reason = prompt('Причина жалобы (автокликер, подозрительный рост и т.д.):');
+  if(!reason || reason.trim().length < 3) return;
+  try {
+    const id = push(ref(db,'reports')).key;
+    await set(ref(db,'reports/'+id), {
+      from: playerName, target, reason: reason.trim().slice(0,200), createdAt: Date.now()
+    });
+    showToast('🚩','Жалоба отправлена');
+  } catch(e){ showToast('❌', e.message); }
+}
+
+// ============ ДУЭЛИ (ФИКС 2: оба видят результат) ============
+async function challengePlayer(target){
+  if(target === playerName){ showToast('❌','Нельзя вызвать себя'); return; }
+  if(state.banned){ showToast('❌','Ты забанен'); return; }
+  try {
+    const id = push(ref(db,'duels')).key;
+    await set(ref(db,'duels/'+id), {
+      challenger: playerName, opponent: target,
+      status: 'pending', createdAt: Date.now()
+    });
+    showToast('⚔️','Вызов отправлен: '+target);
+    profilePanel.style.display = 'none';
+  } catch(e){ showToast('❌', e.message); }
+}
+
+window.acceptDuel = async function(){
+  if(!currentDuelData) return;
+  const id = currentDuelData.id;
+  await update(ref(db,'duels/'+id), { status: 'active', startedAt: Date.now() });
+  duelNotif.style.display = 'none';
+  currentDuelData.status = 'active';
+  currentDuelData.startedAt = Date.now();
+  startDuelUI(id);
+};
+
+window.declineDuel = async function(){
+  if(!currentDuelData) return;
+  await remove(ref(db,'duels/'+currentDuelData.id));
+  duelNotif.style.display = 'none';
+  currentDuelData = null;
+};
+
+function startDuelUI(duelId){
+  isDueling = true;
+  duelClicks = 0;
+  duelResult.textContent = '';
+  duelModal.style.display = 'flex';
+  const isChallenger = currentDuelData.challenger === playerName;
+  duelModalTitle.textContent = '⚔️ '+playerName+' vs '+(isChallenger ? currentDuelData.opponent : currentDuelData.challenger);
+  duelScore.textContent = 'Твой счёт: 0';
+  const start = currentDuelData.startedAt;
+  const end = start + 10000;
+  if(duelInterval) clearInterval(duelInterval);
+  duelInterval = setInterval(()=>{
+    const left = Math.max(0, Math.ceil((end - Date.now())/1000));
+    duelTimer.textContent = left;
+    duelScore.textContent = 'Твой счёт: ' + duelClicks;
+    if(Date.now() >= end){
+      clearInterval(duelInterval); duelInterval = null;
+      finishDuel(duelId, isChallenger);
+    }
+  }, 100);
+}
+
+async function finishDuel(duelId, isChallenger){
+  const field = isChallenger ? 'challengerScore' : 'opponentScore';
+  await update(ref(db,'duels/'+duelId), { [field]: duelClicks });
+
+  let shown = false;
+  const unsub = onValue(ref(db,'duels/'+duelId), snap=>{
+    const d = snap.val();
+    if(!d){ unsub(); return; }
+    // ✅ Если победитель уже определён (кем угодно) — показываем результат
+    if(d.winner){
+      if(!shown){ shown = true; unsub(); showDuelResult(d.winner === playerName); }
+      return;
+    }
+    // Оба счёта есть — пытаемся рассчитать (кто первый, тот и рассчитает)
+    if(d.status !== 'done' && d.challengerScore !== undefined && d.opponentScore !== undefined){
+      settleDuel(duelId, d);
+    }
+  });
+}
+
+async function settleDuel(duelId, d){
+  const cS = d.challengerScore || 0;
+  const oS = d.opponentScore || 0;
+  const winner = cS >= oS ? d.challenger : d.opponent;
+
+  const tx = await runTransaction(ref(db,'duels/'+duelId), cur=>{
+    if(!cur || cur.status === 'done' || cur.winner) return;
+    cur.status = 'done';
+    cur.winner = winner;
+    cur.finishedAt = Date.now();
+    return cur;
+  });
+
+  if(tx.committed){
+    try {
+      const [cE, oE] = await Promise.all([
+        get(ref(db,'users/'+d.challenger+'/elo')).then(s=>s.val()||1000),
+        get(ref(db,'users/'+d.opponent+'/elo')).then(s=>s.val()||1000)
+      ]);
+      const K = 32;
+      const expC = 1 / (1 + Math.pow(10, (oE - cE)/400));
+      const expO = 1 - expC;
+      const resC = winner === d.challenger ? 1 : 0;
+      const resO = 1 - resC;
+      const newC = Math.round(cE + K*(resC - expC));
+      const newO = Math.round(oE + K*(resO - expO));
+      await Promise.all([
+        update(ref(db,'users/'+d.challenger), { elo:newC, duelWins:increment(resC), duelLosses:increment(1-resC) }),
+        update(ref(db,'users/'+d.opponent), { elo:newO, duelWins:increment(resO), duelLosses:increment(1-resO) }),
+        update(ref(db,'board/'+d.challenger), { elo:newC }),
+        update(ref(db,'board/'+d.opponent), { elo:newO })
+      ]);
+    } catch(e){ console.error('settleDuel ELO:', e); }
+  }
+}
+
+function showDuelResult(won){
+  duelResult.textContent = won ? '🏆 ПОБЕДА!' : '😢 Поражение';
+  duelResult.style.color = won ? '#27ae60' : '#e74c3c';
+  setTimeout(()=>{
+    duelModal.style.display = 'none';
+    isDueling = false;
+    if(currentDuelData) remove(ref(db,'duels/'+currentDuelData.id)).catch(()=>{});
+    currentDuelData = null;
+    checkAchievements();
+  }, 3000);
+}
+
+duelClick.addEventListener('pointerdown', e=>{
+  if(!isDueling) return;
+  e.preventDefault();
+  duelClicks++;
+  duelScore.textContent = 'Твой счёт: ' + duelClicks;
+  duelClick.style.transform = 'scale(.92)';
+  setTimeout(()=>duelClick.style.transform='', 60);
+});
+
+// ============ ДУЭЛЬ СЛУШАТЕЛЬ (с guard) ============
+function setupDuelListener(){
+  if(unsubDuels){ unsubDuels(); unsubDuels = null; }
+  const forName = playerName;               // 🔴 ФИКС 3
+  unsubDuels = onValue(ref(db,'duels'), snap=>{
+    if(playerName !== forName) return;
+    const data = snap.val() || {};
+    let pendingForMe = null, activeMine = null;
+    for(const [id,d] of Object.entries(data)){
+      if(!d) continue;
+      if(d.status === 'pending' && d.opponent === forName){
+        if(!pendingForMe || d.createdAt > pendingForMe.createdAt) pendingForMe = Object.assign({id}, d);
+      }
+      if(d.status === 'active' && (d.challenger === forName || d.opponent === forName)){
+        if(!activeMine || d.startedAt > activeMine.startedAt) activeMine = Object.assign({id}, d);
+      }
+    }
+    if(pendingForMe && !isDueling){
+      currentDuelData = pendingForMe;
+      duelNotifText.textContent = '⚔️ '+pendingForMe.challenger+' вызывает тебя на дуэль!';
+      duelNotif.style.display = 'block';
+    } else if(!pendingForMe){
+      duelNotif.style.display = 'none';
+    }
+    if(activeMine && !isDueling){
+      currentDuelData = activeMine;
+      duelNotif.style.display = 'none';
+      startDuelUI(activeMine.id);
+    }
+  });
+}
+
+// ============ АДМИН СЛУШАТЕЛЬ (по UID) ============
+function setupAdminListener(){
+  if(unsubAdmin){ unsubAdmin(); unsubAdmin = null; }
+  unsubAdmin = onValue(ref(db,'config/admins/'+playerUid), snap=>{
+    isAdmin = !!snap.val();
+    if(profilePanel.style.display === 'flex' && !viewingPlayer){
+      renderProfileTabs();
+      renderStats();
+    }
+  });
+}
+
+// ============ ЛИДЕРБОРД СВОРАЧИВАНИЕ ============
+$('leader-header').addEventListener('click', ()=>$('leaderboard').classList.toggle('collapsed'));
+
+// ============ КНОПКИ ============
+profileBtn.addEventListener('click', openOwnProfile);
+$('profile-close').addEventListener('click', ()=>{
+  profilePanel.style.display = 'none';
+  viewingPlayer = null;
+  lastAppliedSkin = null;
+  applySkin(state.activeSkin);
+  applyBackground(state.background);
+});
+duelBtn.addEventListener('click', ()=>{
+  openOwnProfile();
+  setTimeout(()=>{
+    const tab = profileTabs.querySelector('.profile-tab[data-tab="duel"]');
+    if(tab) tab.click();
+  }, 50);
 });
 
 // ============ СТАРТ ============
-(async () => {
-    if (playerName && !isValidName(playerName)) {
-        localStorage.removeItem('clickerName');
-        playerName = null;
-    }
-
-    if (!playerName) {
-        let attempts = 0;
-        do {
-            playerName = 'Игрок_' + Math.floor(Math.random() * 100000);
-            if (++attempts > 20) { playerName = 'Игрок_' + Date.now(); break; }
-        } while ((await get(ref(db, 'users/' + playerName))).exists());
-        localStorage.setItem('clickerName', playerName);
-    }
-
-    await ensureUser(playerName);
-    setupSync();
-    isReady = true;
+(async ()=>{
+  if(playerName && !isValidName(playerName)){ localStorage.removeItem('clickerName'); playerName = null; }
+  if(!playerName){
+    let attempts = 0;
+    do {
+      playerName = 'Игрок_'+Math.floor(Math.random()*100000);
+      if(++attempts > 20){ playerName = 'Игрок_'+Date.now(); break; }
+    } while((await get(ref(db,'users/'+playerName))).exists());
+    localStorage.setItem('clickerName', playerName);
+  }
+  await ensureUser(playerName);
+  setupAdminListener();
+  setupSync();
+  setupBoard();
+  setupDuelListener();
+  isReady = true;
 })();
 </script>
 </body>
