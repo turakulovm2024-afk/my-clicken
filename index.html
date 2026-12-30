@@ -198,7 +198,6 @@ try {
 const app = initializeApp({ databaseURL: 'https://mygame-b11bf-default-rtdb.firebaseio.com/' });
 const db = getDatabase(app);
 
-// ============ КОНСТАНТЫ ============
 const CLICK_LEVELS = [
   { power:1,  cost:0 }, { power:2,  cost:5000 }, { power:3,  cost:20000 }, { power:4,  cost:80000 },
   { power:5,  cost:250000 }, { power:6,  cost:500000 }, { power:7,  cost:750000 },
@@ -293,7 +292,6 @@ const ACHIEVEMENTS = [
   {id:'master',name:'Мастер',desc:'Открыть ВСЕ достижения',icon:'👑',skin:'legendary',title:'Мастер всего',cond:()=>ACHIEVEMENTS.filter(a=>a.id!=='master').every(a=>state.unlockedAchievements[a.id])}
 ];
 
-// ============ СОСТОЯНИЕ ============
 let playerName = localStorage.getItem('clickerName');
 let playerUid = localStorage.getItem('clickerUid');
 if (!playerUid) {
@@ -318,7 +316,6 @@ let lastAppliedSkin = null, isReady = false, isDueling = false;
 let clickTimes = [], toastTimer = null;
 let currentDuelData = null, duelClicks = 0, duelInterval = null;
 
-// ============ DOM ============
 const $ = id => document.getElementById(id);
 const clickBtn = $('click-button');
 const countEl = $('count');
@@ -353,7 +350,6 @@ const duelClick = $('duel-click');
 const duelResult = $('duel-result');
 const duelModalTitle = $('duel-modal-title');
 
-// ============ УТИЛИТЫ ============
 function escapeHTML(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
 function isValidName(n){return typeof n==='string'&&/^[\wА-Яа-яЁё -]{2,20}$/.test(n)}
 function showNameError(msg){nameError.textContent=msg;nameError.style.display='block';setTimeout(()=>nameError.style.display='none',2000)}
@@ -368,7 +364,6 @@ function getView(){return viewingPlayer ? viewingPlayer.data : state}
 function updateScoreUI(){countEl.textContent=state.score;const p=getEffectivePower();powerEl.textContent='+'+p+' за клик'+(isPotionActive()?' ⚗️ x2':'')}
 function updatePowerUI(){const p=getEffectivePower();powerEl.textContent='+'+p+' за клик'+(isPotionActive()?' ⚗️ x2':'')}
 
-// ============ ПРОФИЛЬ ============
 function openOwnProfile(){
   viewingPlayer = null;
   renderProfileTabs();
@@ -477,7 +472,6 @@ function updateUI(){
   }
 }
 
-// ============ СТАТИСТИКА ============
 function renderStats(){
   const tab = $('tab-stats'); if(!tab) return;
   const v = getView();
@@ -537,7 +531,6 @@ function renderStats(){
   const bn = $('ban-btn'); if(bn) bn.addEventListener('click', ()=>toggleBan(viewingPlayer.name, !getView().banned));
 }
 
-// ============ ДОСТИЖЕНИЯ ============
 function renderAchievementsList(){
   const v = getView();
   const unlockedCount = Object.values(v.unlockedAchievements).filter(Boolean).length;
@@ -563,7 +556,6 @@ function renderAchievementsList(){
   }).join('');
 }
 
-// ============ СКИНЫ ============
 function renderSkinsGrid(){
   skinsEl.innerHTML = Object.entries(SKINS).map(([id,s])=>{
     const unlocked = state.unlockedSkins.indexOf(id) >= 0;
@@ -578,7 +570,6 @@ function renderSkinsGrid(){
   });
 }
 
-// ============ КОСМЕТИКА (с картинкой клика) ============
 function renderCosmeticTab(){
   const tab = $('tab-cosmetic'); if(!tab) return;
   const bgOpts = BACKGROUNDS.map(b=>
@@ -626,7 +617,7 @@ function renderCosmeticTab(){
   });
 }
 
-// ============ КЛАН (заявки) ============
+// ============ КЛАН (заявки + выгон) ============
 function renderClanTab(){
   const tab = $('tab-clan'); if(!tab) return;
   if(state.clan){
@@ -643,9 +634,23 @@ function renderClanTab(){
       const requests = c.requests || {};
       const reqNames = Object.keys(requests);
       $('clan-name-inline').innerHTML = '🛡️ '+escapeHTML(c.name)+(c.type==='vip'?' <span style="color:#ffd700">VIP</span>':'')+(isOwner?' <span style="color:#27ae60">(глава)</span>':'');
-      let membersHtml = '<div class="stat-row" style="flex-direction:column;align-items:flex-start"><span>Участники ('+members.length+'/'+maxMem+'):</span>'+
-        '<span style="font-size:12px;color:#aaa;margin-top:4px;word-break:break-word">'+escapeHTML(members.join(', '))+'</span></div>';
+      // Список участников с кнопками выгона для главы
+      let membersHtml = '<div class="stat-row" style="flex-direction:column;align-items:flex-start"><span>Участники ('+members.length+'/'+maxMem+'):</span></div>';
+      members.forEach(m => {
+        const isMe = m === playerName;
+        const kickBtn = (isOwner && !isMe)
+          ? '<button class="btn red small" data-kick="'+escapeHTML(m)+'">👢 Выгнать</button>'
+          : '';
+        membersHtml += '<div class="achievement-item">'+
+          '<div class="achievement-info"><div class="achievement-name">'+escapeHTML(m)+(isMe?' <span style="color:#f1c40f;font-size:10px">(ты)</span>':'')+'</div></div>'+
+          kickBtn+
+          '</div>';
+      });
       $('clan-members').innerHTML = membersHtml;
+      // Слушатели выгона
+      $('clan-members').querySelectorAll('[data-kick]').forEach(b=>{
+        b.addEventListener('click', ()=>kickFromClan(state.clan, b.dataset.kick));
+      });
       // Заявки — только главе
       const reqBox = $('clan-requests');
       if(isOwner && reqNames.length > 0){
@@ -678,7 +683,6 @@ function renderClanTab(){
   }
 }
 
-// ============ ДУЭЛЬ ТАБ ============
 function renderDuelTab(){
   const tab = $('tab-duel'); if(!tab) return;
   tab.innerHTML =
@@ -689,7 +693,6 @@ function renderDuelTab(){
     '<span style="font-size:12px;color:#aaa;margin-top:4px">Открой профиль игрока в топе → «⚔️ Вызвать на дуэль». При вызове можно выбрать длительность (3–120 сек). Оба кликают это время. Кто больше накликал — тот победил.</span></div>';
 }
 
-// ============ АДМИН ТАБ ============
 function renderAdminTab(){
   const tab = $('tab-admin'); if(!tab || !isAdmin) return;
   tab.innerHTML = '<div class="stat-row"><span>Загрузка...</span></div>';
@@ -710,7 +713,6 @@ function renderAdminTab(){
   }).catch(e=>{ tab.innerHTML='<div class="stat-row"><span>Ошибка: '+e.message+'</span></div>'; });
 }
 
-// ============ КЛИК ============
 function handleClick(x, y){
   if(!isReady || isDueling) return;
   if(state.banned){ showToast('🚫','Ты забанен'); return; }
@@ -759,7 +761,6 @@ clickBtn.addEventListener('pointerdown', e=>handleClick(e.clientX, e.clientY));
 clickBtn.addEventListener('click', e=>e.preventDefault());
 clickBtn.addEventListener('contextmenu', e=>e.preventDefault());
 
-// ============ ДОСТИЖЕНИЯ ПРОВЕРКА ============
 async function checkAchievements(){
   if(viewingPlayer) return false;
   const forName = playerName;
@@ -804,7 +805,6 @@ async function checkAchievements(){
   return true;
 }
 
-// ============ СОЗДАНИЕ ПОЛЬЗОВАТЕЛЯ ============
 async function ensureUser(name){
   const snap = await get(ref(db,'users/'+name));
   if(!snap.exists()){
@@ -838,7 +838,6 @@ async function ensureUser(name){
   }
 }
 
-// ============ СИНХРОНИЗАЦИЯ ============
 function setupSync(){
   if(unsubUser){ unsubUser(); unsubUser = null; }
   const forName = playerName;
@@ -847,6 +846,7 @@ function setupSync(){
     if(playerName !== forName) return;
     const d = snap.val();
     if(!d) return;
+    const prevClan = state.clan;
     state.score = Math.max(state.score, Number(d.score)||0);
     state.totalClicks = Math.max(state.totalClicks, Number(d.totalClicks)||0);
     state.joinDate = d.joinDate||'';
@@ -878,6 +878,10 @@ function setupSync(){
     applyBackground(state.background);
     updateScoreUI();
     if(!viewingPlayer && profilePanel.style.display === 'flex') updateUI();
+    // Если клан изменился и открыта вкладка клана — обновить
+    if(prevClan !== state.clan && profilePanel.style.display === 'flex' && !viewingPlayer){
+      if($('tab-clan').classList.contains('active')) renderClanTab();
+    }
     const lastLogin = d.lastLogin || '';
     const today = new Date().toDateString();
     if(lastLogin !== today){
@@ -891,7 +895,6 @@ function setupSync(){
   });
 }
 
-// ============ ЛИДЕРБОРД ============
 function setupBoard(){
   if(unsubBoard){ unsubBoard(); unsubBoard = null; }
   unsubBoard = onValue(ref(db,'board'), snap=>{
@@ -929,7 +932,6 @@ function setupBoard(){
   });
 }
 
-// ============ ПРОКАЧКА / ЗЕЛЬЕ ============
 async function buyUpgrade(){
   const next = CLICK_LEVELS[state.clickLevel+1];
   if(!next) return;
@@ -982,7 +984,6 @@ setInterval(()=>{
   }
 }, 1000);
 
-// ============ КОСМЕТИКА ============
 async function selectBg(id){
   state.background = id; applyBackground(id);
   await update(ref(db,'users/'+playerName), { background: id });
@@ -1006,7 +1007,6 @@ async function selectTitle(t){
   renderCosmeticTab(); updateProfileHeader();
 }
 
-// ============ СКИНЫ ============
 async function selectSkin(id){
   if(state.unlockedSkins.indexOf(id) < 0) return;
   state.activeSkin = id;
@@ -1016,7 +1016,6 @@ async function selectSkin(id){
   renderSkinsGrid();
 }
 
-// ============ СМЕНА НИКА ============
 async function changeName(){
   const raw = prompt('Новый ник (2–20 символов, без . # $ [ ] /):', playerName);
   if(raw === null) return;
@@ -1052,7 +1051,6 @@ async function changeName(){
   } catch(e){ showNameError('❌ '+e.message); setupSync(); }
 }
 
-// ============ АВАТАР ============
 $('change-avatar-btn').addEventListener('click', ()=>avatarFileInput.click());
 avatarFileInput.addEventListener('change', e=>{
   const file = e.target.files && e.target.files[0];
@@ -1074,7 +1072,6 @@ avatarFileInput.addEventListener('change', e=>{
   reader.readAsDataURL(file);
 });
 
-// ============ КАРТИНКА КЛИКА ============
 clickImgInput.addEventListener('change', e=>{
   const file = e.target.files && e.target.files[0];
   if(!file) return;
@@ -1096,7 +1093,6 @@ clickImgInput.addEventListener('change', e=>{
   reader.readAsDataURL(file);
 });
 
-// ============ КЛАНЫ ============
 async function createClan(type){
   if(type === 'vip' && !isAdmin){ showToast('❌','Только админ'); return; }
   if(state.clan){ showToast('❌','Ты уже в клане'); return; }
@@ -1124,14 +1120,13 @@ async function requestJoinClan(clanId, clanName){
     if(!c){ showToast('❌','Клан не найден'); return; }
     const max = c.type==='vip' ? 5 : 20;
     if(Object.keys(c.members||{}).length >= max){ showToast('❌','Клан заполнен'); return; }
-    // Проверяем, нет ли уже заявки
     if(c.requests && c.requests[playerName]){
-      showToast('📨','Ты уже подал заявку в этот клан. Жди одобрения.');
+      showToast('📨','Ты уже подал заявку. Жди одобрения главы.');
       profilePanel.style.display = 'none';
       return;
     }
     await update(ref(db,'clans/'+clanId+'/requests/'+playerName), { ts: Date.now() });
-    showToast('📨','Заявка в «'+clanName+'» отправлена. Жди одобрения главы.');
+    showToast('📨','Заявка в «'+clanName+'» отправлена. Жди одобрения.');
     profilePanel.style.display = 'none';
   } catch(e){ showToast('❌', e.message); }
 }
@@ -1160,14 +1155,28 @@ async function declineClanRequest(clanId, memberName){
   } catch(e){ showToast('❌', e.message); }
 }
 
+// 🔴 НОВАЯ: выгон из клана (только глава)
+async function kickFromClan(clanId, memberName){
+  if(memberName === playerName){ showToast('❌','Нельзя выгнать себя. Используй «Выйти из клана».'); return; }
+  if(!confirm('Выгнать игрока "' + memberName + '" из клана?')) return;
+  try {
+    const c = (await get(ref(db,'clans/'+clanId))).val();
+    if(!c || c.owner !== playerName){ showToast('❌','Только глава'); return; }
+    await remove(ref(db,'clans/'+clanId+'/members/'+memberName));
+    await update(ref(db,'users/'+memberName), { clan: '' });
+    await update(ref(db,'board/'+memberName), { clanName: null });
+    showToast('👢', memberName + ' выгнан из клана');
+    renderClanTab();
+  } catch(e){ showToast('❌', e.message); }
+}
+
 async function leaveClan(){
   if(!state.clan) return;
   try {
     const c = (await get(ref(db,'clans/'+state.clan))).val();
-    // Если глава и в клане есть ещё участники — предупреждение
     if(c && c.owner === playerName){
       const others = Object.keys(c.members||{}).filter(m => m !== playerName);
-      if(others.length > 0 && !confirm('Ты глава. В клане есть другие участники. Точно выйти? Клан останется без главы.')) return;
+      if(others.length > 0 && !confirm('Ты глава. В клане есть другие участники. Точно выйти?')) return;
     }
     await remove(ref(db,'clans/'+state.clan+'/members/'+playerName));
     await remove(ref(db,'clans/'+state.clan+'/requests/'+playerName));
@@ -1179,7 +1188,6 @@ async function leaveClan(){
   } catch(e){ showToast('❌', e.message); }
 }
 
-// ============ АДМИН / VIP / БАН ============
 async function toggleVip(name, val){
   try {
     await update(ref(db,'users/'+name), { isVip: val });
@@ -1213,7 +1221,6 @@ async function reportPlayer(target){
   } catch(e){ showToast('❌', e.message); }
 }
 
-// ============ ДУЭЛИ (настраиваемое время + фикс unsub) ============
 async function challengePlayer(target){
   if(target === playerName){ showToast('❌','Нельзя вызвать себя'); return; }
   if(state.banned){ showToast('❌','Ты забанен'); return; }
@@ -1238,7 +1245,6 @@ window.acceptDuel = async function(){
   await update(ref(db,'duels/'+id), { status: 'active', startedAt: Date.now() });
   duelNotif.style.display = 'none';
   currentDuelData.status = 'active';
-  currentDuelData.startedAt = Date.now();
   startDuelUI(id);
 };
 
@@ -1249,7 +1255,9 @@ window.declineDuel = async function(){
   currentDuelData = null;
 };
 
+// 🔴 ФИКС: local Date.now() + guard от двойного запуска
 function startDuelUI(duelId){
+  if(isDueling) return;  // уже идёт — не перезапускаем
   isDueling = true;
   duelClicks = 0;
   duelResult.textContent = '';
@@ -1257,9 +1265,8 @@ function startDuelUI(duelId){
   const isChallenger = currentDuelData.challenger === playerName;
   duelModalTitle.textContent = '⚔️ '+playerName+' vs '+(isChallenger ? currentDuelData.opponent : currentDuelData.challenger);
   duelScore.textContent = 'Твой счёт: 0';
-  const start = currentDuelData.startedAt;
   const duration = currentDuelData.duration || 10;
-  const end = start + duration * 1000;
+  const end = Date.now() + duration * 1000;  // ЛОКАЛЬНЫЙ таймер
   if(duelInterval) clearInterval(duelInterval);
   duelInterval = setInterval(()=>{
     const left = Math.max(0, Math.ceil((end - Date.now())/1000));
@@ -1272,13 +1279,12 @@ function startDuelUI(duelId){
   }, 100);
 }
 
-// 🔴 ФИКС TDZ + РАБОТА ДЛЯ ОБОИХ
 async function finishDuel(duelId, isChallenger){
   const field = isChallenger ? 'challengerScore' : 'opponentScore';
   await update(ref(db,'duels/'+duelId), { [field]: duelClicks });
 
   let shown = false;
-  let unsubFn = null;  // let, а не const — чтобы не было TDZ
+  let unsubFn = null;
   const handle = onValue(ref(db,'duels/'+duelId), snap=>{
     if(shown) return;
     const d = snap.val();
@@ -1345,12 +1351,11 @@ duelClick.addEventListener('pointerdown', e=>{
   if(!isDueling) return;
   e.preventDefault();
   duelClicks++;
-  duelScore.textContent = 'Твой счёт: ' + duelClicks;
+  duelScore.textContent = 'Твой счёт: ' + duelClicks + ' / ' + (currentDuelData && currentDuelData.duration || 10) + ' сек';
   duelClick.style.transform = 'scale(.92)';
   setTimeout(()=>duelClick.style.transform='', 60);
 });
 
-// ============ ДУЭЛЬ СЛУШАТЕЛЬ ============
 function setupDuelListener(){
   if(unsubDuels){ unsubDuels(); unsubDuels = null; }
   const forName = playerName;
@@ -1382,7 +1387,6 @@ function setupDuelListener(){
   });
 }
 
-// ============ АДМИН СЛУШАТЕЛЬ ============
 function setupAdminListener(){
   if(unsubAdmin){ unsubAdmin(); unsubAdmin = null; }
   unsubAdmin = onValue(ref(db,'config/admins/'+playerUid), snap=>{
@@ -1394,10 +1398,8 @@ function setupAdminListener(){
   });
 }
 
-// ============ ЛИДЕРБОРД СВОРАЧИВАНИЕ ============
 $('leader-header').addEventListener('click', ()=>$('leaderboard').classList.toggle('collapsed'));
 
-// ============ КНОПКИ ============
 profileBtn.addEventListener('click', openOwnProfile);
 $('profile-close').addEventListener('click', ()=>{
   profilePanel.style.display = 'none';
@@ -1414,7 +1416,6 @@ duelBtn.addEventListener('click', ()=>{
   }, 50);
 });
 
-// ============ СТАРТ ============
 (async ()=>{
   if(playerName && !isValidName(playerName)){ localStorage.removeItem('clickerName'); playerName = null; }
   if(!playerName){
